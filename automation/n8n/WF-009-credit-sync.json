@@ -1,0 +1,576 @@
+{
+  "name": "WF-009 · Credit usage sync",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 23 * * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "companies",
+          "cachedResultName": "companies"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, name, tier, credit_limit, credit_used, payment_terms_days, manager_id, credit_entries(id, kind, amount, balance_after, at)\",\n  \"filters\": [\n    {\n      \"column\": \"credit_limit\",\n      \"operator\": \"gt\",\n      \"value\": \"0\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-companies",
+      "name": "Read credit accounts",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "The nested credit_entries read is what makes drift visible; the ledger itself is append-only. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// usage reserves credit, release frees it, adjust moves it by sign; limit does not change usage.\nconst c = $json;\nconst entries = Array.isArray(c.credit_entries) ? c.credit_entries : [];\nlet ledger = 0;\nfor (const e of entries) {\n  const amount = Number(e.amount || 0);\n  if (e.kind === 'usage') ledger += amount;\n  else if (e.kind === 'release') ledger -= amount;\n  else if (e.kind === 'adjust') ledger += amount;\n}\nconst stored = Number(c.credit_used || 0);\nconst drift = Math.round(stored - ledger);\nreturn {\n  ...c,\n  ledger_used: ledger,\n  drift,\n  entry_count: entries.length,\n  credit_drift: Math.abs(drift) >= 1,\n  flag: Math.abs(drift) >= 1\n};"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "مجموع دفتر credit_entries (usage − release + adjust) با companies.credit_used برابر نیست."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "credit_drift",
+              "leftValue": "={{ $json.credit_drift === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If credit_drift",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "company_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "company_name",
+              "value": "={{ $json.name }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "drift_toman",
+              "value": "={{ $json.drift }}"
+            },
+            {
+              "name": "ledger_entries",
+              "value": "={{ $json.entry_count }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Report drift",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "adjustCredit() (capability credit.manage) is the only writer of the ledger. This flow reports; it never corrects a balance silently."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $json.manager_id || $env.MAHAR_FINANCE_USER_ID }}"
+            },
+            {
+              "name": "kind",
+              "value": "credit"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ \"اختلاف اعتبار در «\" + $json.name + \"»\" }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ \"دفتر اعتبار: \" + $json.ledger_used.toLocaleString(\"fa-IR\") + \" تومان · مقدار ثبت‌شده: \" + Number($json.credit_used).toLocaleString(\"fa-IR\") + \" تومان · اختلاف: \" + $json.drift.toLocaleString(\"fa-IR\") + \" تومان.\" }}"
+            },
+            {
+              "name": "link",
+              "value": "={{ \"/ops/customers/\" + $json.id }}"
+            },
+            {
+              "name": "tone",
+              "value": "warning"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Tell finance",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Finance and the account manager see this; the customer never does. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-009"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "credit-sync"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "companies"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-009"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'credit-sync:' + $now.format('yyyy-MM-dd') + ':' + ($json.id || $execution.id) }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/credit-sync",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-009"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { companyId: $json.id, ledgerUsed: $json.ledger_used, storedUsed: $json.credit_used, drift: $json.drift, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries companyId, ledgerUsed, storedUsed, drift and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-009',\n  slug: 'credit-sync',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-009 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read credit accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read credit accounts": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If credit_drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If credit_drift": {
+      "main": [
+        [
+          {
+            "node": "Report drift",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report drift": {
+      "main": [
+        [
+          {
+            "node": "Tell finance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell finance": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-009",
+    "slug": "credit-sync",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "credit",
+    "entity": "companies",
+    "onDesk": true,
+    "file": "automation/n8n/WF-009-credit-sync.json"
+  },
+  "tags": [
+    "mahar",
+    "credit",
+    "schedule"
+  ],
+  "versionId": "WF-009-1",
+  "notes": "WF-009 — همگام‌سازی مصرف اعتبار: مصرف و آزادسازی اعتبار را با فاکتورهای تسویه‌شده تطبیق و اختلاف را گزارش می‌کند."
+}

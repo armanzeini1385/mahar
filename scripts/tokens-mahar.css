@@ -1,0 +1,151 @@
+/* ── MAHAR · brand ramp (official palette) ───────────────────────────
+   Primary #FFB347 · Secondary #FFC76B · Soft #FFD895 · Light #FFE4B3
+   Cream #FFF2D9 · Off white #FFF9ED · plus warm technical neutrals     */
+:root {
+  --mahar-primary: 255 179 71; /* #FFB347 */
+  --mahar-secondary: 255 199 107; /* #FFC76B */
+  --mahar-soft: 255 216 149; /* #FFD895 */
+  --mahar-light: 255 228 179; /* #FFE4B3 */
+  --mahar-cream: 255 242 217; /* #FFF2D9 */
+  --mahar-offwhite: 255 249 237; /* #FFF9ED */
+  --mahar-charcoal: 26 22 16; /* #1A1610 */
+  --mahar-ink: 26 18 6; /* ink used on bright orange fills */
+  --mahar-muted: 107 91 69; /* warm gray */
+  --mahar-steel: 53 88 107; /* #35586B — technical neutral of the MAHAR kit */
+  --mahar-steel-soft: 169 193 205; /* #A9C1CD */
+
+  /* Fixed brand surfaces — identical in both themes (plates, hero cards) */
+  --brand: var(--mahar-primary);
+  --brand-bright: var(--mahar-secondary);
+  --brand-deep: 194 118 10; /* #C2760A */
+  --brand-darker: 169 100 10; /* #A9640A */
+  --brand-ink: var(--mahar-ink);
+  --brand-paper: var(--mahar-offwhite);
+}
+
+/* ── Design tokens · Dark (default): warm charcoal + orange ────────── */
+:root {
+  --primary: var(--mahar-primary);
+  --primary-hover: var(--mahar-secondary);
+  --primary-bright: var(--mahar-soft);
+  --primary-soft: 92 64 24;
+  --secondary: var(--mahar-secondary);
+  --on-primary: var(--mahar-ink);
+
+  --background: 18 15 11;
+  --surface: 26 22 16;
+  --surface-elevated: 34 28 21;
+  --surface-deep: 45 37 27;
+  --text-primary: var(--mahar-offwhite);
+  --text-secondary: 201 185 159;
+  --border: 214 178 128;
+
+  --success: 74 222 128;
+  --success-bg: 16 44 30;
+  --warning: 250 204 21;
+  --warning-bg: 48 38 12;
+  --danger: 248 113 113;
+  --danger-bg: 48 22 20;
+  --info: 127 168 190;
+  --info-bg: 18 34 44;
+  --steel: var(--mahar-steel-soft);
+  --steel-deep: 45 38 28;
+
+  --white: var(--text-primary);
+  --ink-950: 12 10 7;
+  --ink-900: var(--background);
+  --ink-850: var(--surface);
+  --ink-800: var(--surface-elevated);
+  --ink-700: var(--surface-deep);
+  --scrim: 10 8 5;
+  --on-scrim: var(--mahar-offwhite);
+
+  --line: var(--border);
+  --sheen: rgba(255, 214, 160, 0.05);
+  --sheen-2: rgba(255, 214, 160, 0.01);
+  --inset-highlight: rgba(255, 226, 190, 0.07);
+  --card-shadow: 0 28px 64px -36px rgba(0, 0, 0, 0.92);
+  --float-shadow: 0 20px 46px -20px rgba(0, 0, 0, 0.9);
+  --brand-shadow: 0 14px 34px -14px rgba(255, 179, 71, 0.6);
+  --glow: 0 0 48px rgba(255, 179, 71, 0.16);
+  --brand-gradient: linear-gradient(120deg, #ffd895 0%, #ffb347 48%, #c2760a 100%);
+  --backdrop: rgba(8, 6, 4, 0.68);
+  --glass-bg: rgba(26, 22, 16, 0.76);
+  --dropdown-bg: rgba(24, 20, 15, 0.985);
+  --ring-soft: rgba(255, 179, 71, 0.18);
+  --chart-grid: rgba(214, 178, 128, 0.07);
+  --chart-axis: rgba(255, 249, 237, 0.4);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Design tokens · Light (independent palette, not an inversion) ─── */
+html.light {
+  color-scheme: light;
+  --primary: 169 100 10; /* #A9640A — text-safe MAHAR orange on cream (4.6:1) */
+  --primary-hover: 138 79 5; /* #8A4F05 */
+  --primary-bright: 214 143 45;
+  --primary-soft: var(--mahar-light);
+  --secondary: 194 118 10;
+  --on-primary: var(--mahar-offwhite);
+
+  --background: var(--mahar-offwhite);
+  --surface: 255 255 255;
+  --surface-elevated: var(--mahar-cream);
+  --surface-deep: var(--mahar-light);
+  --text-primary: 38 30 18;
+  --text-secondary: 107 91 69;
+  --border: 232 205 160;
+
+  --success: 28 106 74;
+  --success-bg: 223 243 232;
+  --warning: 154 84 6;
+  --warning-bg: 255 240 214;
+  --danger: 163 58 50;
+  --danger-bg: 251 233 231;
+  --info: 29 92 125;
+  --info-bg: 221 235 244;
+  --steel: var(--mahar-steel);
+  --steel-deep: var(--mahar-cream);
+
+  --white: var(--text-primary);
+  --ink-950: 255 253 250;
+  --ink-900: var(--background);
+  --ink-850: var(--surface);
+  --ink-800: var(--surface-elevated);
+  --ink-700: var(--surface-deep);
+  --scrim: 38 28 14;
+  --on-scrim: var(--mahar-offwhite);
+
+  --line: var(--border);
+  --sheen: rgba(255, 255, 255, 0.94);
+  --sheen-2: rgba(255, 250, 240, 0.6);
+  --inset-highlight: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 24px 50px -32px rgba(122, 76, 16, 0.24), 0 2px 6px -2px rgba(122, 76, 16, 0.06);
+  --float-shadow: 0 18px 38px -18px rgba(122, 76, 16, 0.24);
+  --brand-shadow: 0 14px 30px -14px rgba(169, 100, 10, 0.5);
+  --glow: 0 0 40px rgba(255, 179, 71, 0.22);
+  --backdrop: rgba(48, 33, 12, 0.34);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --dropdown-bg: rgba(255, 255, 255, 0.995);
+  --ring-soft: rgba(169, 100, 10, 0.16);
+  --chart-grid: rgba(122, 76, 16, 0.09);
+  --chart-axis: rgba(38, 30, 18, 0.5);
+}
+
+html.light .mesh {
+  background:
+    radial-gradient(58% 48% at 12% 0%, rgba(255, 179, 71, 0.2), transparent 60%),
+    radial-gradient(52% 44% at 92% 4%, rgba(255, 216, 149, 0.28), transparent 66%),
+    radial-gradient(46% 42% at 50% 100%, rgba(194, 118, 10, 0.08), transparent 62%);
+}
+
+html.light .grid-bg {
+  background-image: linear-gradient(rgba(122, 76, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 76, 16, 0.06) 1px, transparent 1px);
+}
+
+html.light ::selection {
+  background: rgba(255, 179, 71, 0.38);
+  color: rgb(var(--mahar-charcoal));
+}

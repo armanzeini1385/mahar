@@ -1,0 +1,572 @@
+{
+  "name": "WF-004 · Stale RFQ pipeline digest for sales",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 11 * * 6"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rfqs",
+          "cachedResultName": "rfqs"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, project_name, city, status, priority, assigned_to, area_m2, created_at, updated_at\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"new,review,quoted,accepted\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-rfqs",
+      "name": "Read live pipeline",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Everything still winnable, so conversion can be computed on the same pass. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One summary item: counts sales can act on, oldest-stale first.\nconst STALE_DAYS = 5;\nconst rows = $input.all().map((i) => i.json);\nconst now = Date.now();\nconst dayAge = (iso) => (now - new Date(iso).getTime()) / 86400000;\nconst stale = rows.filter((r) => dayAge(r.updated_at) > STALE_DAYS);\nconst quoted = rows.filter((r) => r.status === 'quoted');\nconst won = rows.filter((r) => r.status === 'accepted');\nconst list = stale\n  .sort((a, b) => dayAge(b.updated_at) - dayAge(a.updated_at))\n  .slice(0, 8)\n  .map((r) => '• ' + (r.project_name || r.id) + ' — ' + Math.round(dayAge(r.updated_at)) + ' روز (' + r.status + ')')\n  .join('\\n');\nreturn [{\n  json: {\n    run_date: new Date(now).toISOString().slice(0, 10),\n    open_count: rows.length,\n    stale_count: stale.length,\n    quoted_count: quoted.length,\n    won_count: won.length,\n    conversion_pct: rows.length ? Math.round((won.length / rows.length) * 100) : 0,\n    stale_list: list || '—',\n    processed: stale.length,\n    has_stale_rfqs: stale.length > 0,\n    flag: stale.length > 0\n  }\n}];"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "rfqs.status در ('new','review','quoted','accepted') و بیش از 5 روز بدون به‌روزرسانی."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has_stale_rfqs",
+              "leftValue": "={{ $json.has_stale_rfqs === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If has_stale_rfqs",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "digest_title",
+              "value": "={{ \"خط استعلام — \" + $json.open_count + \" مورد باز، \" + $json.stale_count + \" بلاتکلیف\" }}"
+            },
+            {
+              "name": "stale_list",
+              "value": "={{ $json.stale_list }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "conversion_pct",
+              "value": "={{ $json.conversion_pct }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Compose digest body",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "Digest text only. Nothing here reassigns an RFQ; owners stay whoever sales set in the desk."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $env.MAHAR_SALES_USER_ID }}"
+            },
+            {
+              "name": "kind",
+              "value": "rfq"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ \"خلاصهٔ خط استعلام — \" + $json.stale_count + \" مورد بلاتکلیف\" }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ \"استعلام‌های باز: \" + $json.open_count + \" · بلاتکلیف بیش از ۵ روز: \" + $json.stale_count + \" · نرخ تبدیل: \" + $json.conversion_pct + \"٪\\n\" + $json.stale_list }}"
+            },
+            {
+              "name": "link",
+              "value": "/ops/rfq"
+            },
+            {
+              "name": "tone",
+              "value": "info"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Send to sales desk",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "MAHAR_SALES_USER_ID must be a real users.id (the sales lead); without it the node fails instead of writing a row for nobody. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-004"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "rfq-pipeline-digest"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "rfqs"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-004"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'rfq-pipeline-digest:' + $now.format('yyyy-MM-dd') + ':' + $execution.id }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/rfq-pipeline-digest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-004"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { runDate: $json.run_date, openCount: $json.open_count, staleCount: $json.stale_count, conversionPct: $json.conversion_pct, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries runDate, openCount, staleCount, conversionPct and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-004',\n  slug: 'rfq-pipeline-digest',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-004 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read live pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read live pipeline": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If has_stale_rfqs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If has_stale_rfqs": {
+      "main": [
+        [
+          {
+            "node": "Compose digest body",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose digest body": {
+      "main": [
+        [
+          {
+            "node": "Send to sales desk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to sales desk": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-004",
+    "slug": "rfq-pipeline-digest",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "rfq",
+    "entity": "rfqs",
+    "onDesk": false,
+    "file": "automation/n8n/WF-004-rfq-pipeline-digest.json"
+  },
+  "tags": [
+    "mahar",
+    "rfq",
+    "schedule"
+  ],
+  "versionId": "WF-004-1",
+  "notes": "WF-004 — خلاصهٔ خط استعلام برای فروش: استعلام‌های باز که چند روز حرکت نداشته‌اند را با نرخ تبدیل خط، در یک گزارش هفتگی به کارشناس فروش می‌دهد."
+}

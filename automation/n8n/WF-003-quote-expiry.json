@@ -1,0 +1,578 @@
+{
+  "name": "WF-003 · Quote expiry reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rfqs",
+          "cachedResultName": "rfqs"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, owner_id, assigned_to, company_id, project_name, status, quote_valid_until, quote_shipping, quote_credit_usable, created_at\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"eq\",\n      \"value\": \"quoted\"\n    },\n    {\n      \"column\": \"quote_valid_until\",\n      \"operator\": \"notNull\",\n      \"value\": \"\"\n    }\n  ],\n  \"order\": {\n    \"column\": \"quote_valid_until\",\n    \"order\": \"asc\"\n  }\n}",
+        "options": {}
+      },
+      "id": "read-rfqs",
+      "name": "Read quoted RFQs",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Priced rows live in rfq_quote_lines; the reminder only needs the validity window on the RFQ header. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// settings.quoteValidDays = 10; the reminder fires inside the last 3 days.\nconst WARN_DAYS = 3;\nconst rfq = $json;\nconst until = new Date(rfq.quote_valid_until).getTime();\nconst daysLeft = Number.isFinite(until) ? Math.ceil((until - Date.now()) / 86400000) : null;\nconst expiring = daysLeft !== null && daysLeft >= 0 && daysLeft <= WARN_DAYS;\nconst expired = daysLeft !== null && daysLeft < 0;\nreturn {\n  ...rfq,\n  days_left: daysLeft,\n  quote_state: expired ? 'expired' : expiring ? 'expiring' : 'valid',\n  quote_needs_attention: expiring || expired,\n  flag: expiring || expired\n};"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "rfqs.status = quoted و rfqs.quote_valid_until تا 3 روز دیگر باقی دارد یا گذشته است."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "quote_needs_attention",
+              "leftValue": "={{ $json.quote_needs_attention === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If quote_needs_attention",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "rfq_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "reminder_type",
+              "value": "={{ $json.quote_state }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "days_left",
+              "value": "={{ $json.days_left }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "credit_usable",
+              "value": "={{ $json.quote_credit_usable === true }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Stage reminder variant",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "An expiring quote is renewed by the buyer (acceptQuote); an expired one must be re-quoted by sales. The flow only labels which case it is."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $json.owner_id }}"
+            },
+            {
+              "name": "kind",
+              "value": "rfq"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ $json.quote_state === \"expired\" ? \"پیش‌فاکتور منقضی شده است\" : \"مهلت پیش‌فاکتور رو به پایان است\" }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ $json.quote_state === \"expired\" ? \"اعتبار پیش‌فاکتور «\" + ($json.project_name || $json.id) + \"» تمام شده؛ برای قیمت تازه استعلام را باز کنید.\" : \"پیش‌فاکتور «\" + ($json.project_name || $json.id) + \"» تا \" + $json.days_left + \" روز دیگر معتبر است.\" }}"
+            },
+            {
+              "name": "link",
+              "value": "={{ \"/app/rfq/\" + $json.id }}"
+            },
+            {
+              "name": "tone",
+              "value": "warning"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Remind the buyer",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "The buyer sees validity; sales sees the same run in the ledger instead of a second notification. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-003"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "quote-expiry"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "rfqs"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-003"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'quote-expiry:' + $now.format('yyyy-MM-dd') + ':' + ($json.id || $execution.id) }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/quote-expiry",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-003"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { rfqId: $json.id, daysLeft: $json.days_left, quoteState: $json.quote_state, validUntil: $json.quote_valid_until, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries rfqId, daysLeft, quoteState, validUntil and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-003',\n  slug: 'quote-expiry',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-003 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read quoted RFQs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read quoted RFQs": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If quote_needs_attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If quote_needs_attention": {
+      "main": [
+        [
+          {
+            "node": "Stage reminder variant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage reminder variant": {
+      "main": [
+        [
+          {
+            "node": "Remind the buyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remind the buyer": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-003",
+    "slug": "quote-expiry",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "rfq",
+    "entity": "rfqs",
+    "onDesk": true,
+    "file": "automation/n8n/WF-003-quote-expiry.json"
+  },
+  "tags": [
+    "mahar",
+    "rfq",
+    "schedule"
+  ],
+  "versionId": "WF-003-1",
+  "notes": "WF-003 — یادآوری پیش‌فاکتور در آستانهٔ انقضا: پیش‌فاکتورهایی که به پایان اعتبار نزدیک‌اند را پیدا و برای خریدار و کارشناس فروش یادآوری می‌کند."
+}

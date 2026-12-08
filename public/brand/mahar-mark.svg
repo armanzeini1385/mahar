@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="maharTitle">
+  <title id="maharTitle">نشان مهار</title>
+  <defs>
+    <linearGradient id="maharAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD895"/>
+      <stop offset="0.55" stop-color="#FFB347"/>
+      <stop offset="1" stop-color="#C2760A"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="#1A1610"/>
+  <path fill="#FFF9ED" d="M11 38V11h4.2l8.8 11.2L32.8 11H37v27h-4.8V19.8L24 30.4 15.8 19.8V38Z"/>
+  <path fill="url(#maharAccent)" d="M24 23.4 32.8 11H37L24 30Z"/>
+</svg>

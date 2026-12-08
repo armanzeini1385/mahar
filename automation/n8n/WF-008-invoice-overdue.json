@@ -1,0 +1,580 @@
+{
+  "name": "WF-008 · Overdue receivable reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "invoices",
+          "cachedResultName": "invoices"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, order_id, company_id, issued_at, due_at, subtotal, discount, shipping, vat, total, vat_rate, status, payment_ref, note\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"issued,overdue\"\n    }\n  ],\n  \"order\": {\n    \"column\": \"due_at\",\n    \"order\": \"asc\"\n  }\n}",
+        "options": {}
+      },
+      "id": "read-invoices",
+      "name": "Read open receivables",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Oldest due date first — the collection priority ops actually uses. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// isLateInvoice() from src/lib/mahar.ts, plus the amount still open.\nconst i = $json;\nconst due = new Date(i.due_at).getTime();\nconst daysLate = Number.isFinite(due) ? Math.floor((Date.now() - due) / 86400000) : 0;\nconst late = i.status === 'overdue' || (i.status === 'issued' && Number.isFinite(due) && due < Date.now());\nconst settled = Boolean(i.payment_ref && i.payment_ref.length);\nreturn {\n  ...i,\n  days_late: Math.max(0, daysLate),\n  open_amount: Number(i.total || 0),\n  invoice_late: late && !settled,\n  flag: late && !settled\n};"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "isLateInvoice(): status = overdue یا (status = issued و due_at در گذشته) و payment_ref خالی."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "invoice_late",
+              "leftValue": "={{ $json.invoice_late === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If invoice_late",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "invoice_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "company_id",
+              "value": "={{ $json.company_id }}"
+            },
+            {
+              "name": "collection_step",
+              "value": "={{ $json.days_late >= 14 ? \"call\" : $json.days_late >= 4 ? \"second-reminder\" : \"first-reminder\" }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "days_late",
+              "value": "={{ $json.days_late }}"
+            },
+            {
+              "name": "open_amount",
+              "value": "={{ $json.open_amount }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Build collection record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "The flow never flips an invoice to overdue by itself and never touches credit: payInvoice()/adjustCredit() stay manual finance actions."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $env.MAHAR_FINANCE_USER_ID }}"
+            },
+            {
+              "name": "kind",
+              "value": "invoice"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ \"فاکتور \" + $json.id + \" معوق مانده است\" }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ \"سررسید \" + String($json.due_at).slice(0, 10) + \" بوده و \" + $json.days_late + \" روز از آن می‌گذرد. مبلغ باز: \" + $json.open_amount.toLocaleString(\"fa-IR\") + \" تومان.\" }}"
+            },
+            {
+              "name": "link",
+              "value": "={{ \"/ops/invoices/\" + $json.id }}"
+            },
+            {
+              "name": "tone",
+              "value": "danger"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Remind finance",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "A buyer-facing copy stays a human call from the finance desk; dunning is not automated here. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-008"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "invoice-overdue"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "invoices"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-008"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'invoice-overdue:' + $now.format('yyyy-MM-dd') + ':' + ($json.id || $execution.id) }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/invoice-overdue",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-008"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { invoiceId: $json.id, daysLate: $json.days_late, total: $json.total, status: $json.status, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries invoiceId, daysLate, total, status and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-008',\n  slug: 'invoice-overdue',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-008 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read open receivables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read open receivables": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If invoice_late",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If invoice_late": {
+      "main": [
+        [
+          {
+            "node": "Build collection record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build collection record": {
+      "main": [
+        [
+          {
+            "node": "Remind finance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remind finance": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-008",
+    "slug": "invoice-overdue",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "invoice",
+    "entity": "invoices",
+    "onDesk": false,
+    "file": "automation/n8n/WF-008-invoice-overdue.json"
+  },
+  "tags": [
+    "mahar",
+    "invoice",
+    "schedule"
+  ],
+  "versionId": "WF-008-1",
+  "notes": "WF-008 — یادآوری فاکتور معوق: فاکتورهای صادرشده‌ای که از سررسید گذشته‌اند را با روزهای تأخیر و مبلغ باز برای مالی یادآوری می‌کند."
+}

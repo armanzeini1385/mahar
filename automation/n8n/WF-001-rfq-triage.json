@@ -1,0 +1,575 @@
+{
+  "name": "WF-001 · RFQ triage & auto-reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mahar/rfq-created",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "mahar-rfq-triage",
+      "notesInStack": true,
+      "notes": "The panel posts one entity id; the flow re-reads the row from the database instead of trusting the body."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rfqs",
+          "cachedResultName": "rfqs"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, company_id, owner_id, project_name, project_type, city, stage, area_m2, floors, delivery, status, priority, assigned_to, created_at\",\n  \"filters\": [\n    {\n      \"column\": \"id\",\n      \"operator\": \"eq\",\n      \"value\": \"={{ $json.body.rfq_id }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-rfqs",
+      "name": "Load the new RFQ",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "The panel posts the new rfq_id; every other field is re-read from the row, never trusted from the webhook body. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// MAHAR triage rule: an unassigned RFQ needs an owner before anyone can quote it.\nconst rfq = $json;\nconst area = Number(rfq.area_m2 || 0);\nconst floors = Number(rfq.floors || 1);\nconst bigSlab = area >= 800 || floors >= 4;\nconst needsTriage = rfq.status === 'new' && !rfq.assigned_to;\nreturn {\n  ...rfq,\n  triage_needed: needsTriage,\n  suggested_priority: bigSlab || rfq.priority === 'urgent' ? 'urgent' : 'normal',\n  suggested_team: bigSlab ? 'technical' : 'sales',\n  flag: needsTriage\n};"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "rfqs.status = new و rfqs.assigned_to خالی است؛ اولویت پیشنهادی از متراژ و تعداد طبقات حساب می‌شود."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "triage_needed",
+              "leftValue": "={{ $json.triage_needed === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If triage_needed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "rfq_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "proposed_priority",
+              "value": "={{ $json.suggested_priority }}"
+            },
+            {
+              "name": "proposed_team",
+              "value": "={{ $json.suggested_team }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "applied",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Stage triage proposal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "Proposal only. Assigning an owner is the app action assignRfq() — it writes audit_logs and moves rfqs.assigned_to. This export never does that."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $json.owner_id }}"
+            },
+            {
+              "name": "kind",
+              "value": "rfq"
+            },
+            {
+              "name": "title_fa",
+              "value": "استعلام شما دریافت شد"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ \"استعلام «\" + ($json.project_name || $json.id) + \"» ثبت شد و در صف بررسی کارشناس است.\" }}"
+            },
+            {
+              "name": "link",
+              "value": "={{ \"/app/rfq/\" + $json.id }}"
+            },
+            {
+              "name": "tone",
+              "value": "info"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Acknowledge to buyer",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "user_id is the RFQ submitter, so the acknowledgement lands in the buyer panel only. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-001"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "rfq-triage"
+            },
+            {
+              "name": "trigger",
+              "value": "event"
+            },
+            {
+              "name": "entity",
+              "value": "rfqs"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-001"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ $json.body && $json.body.idempotencyKey ? $json.body.idempotencyKey : ('rfq-triage:' + $json.id + ':' + $now.format('yyyy-MM-dd')) }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/rfq-triage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-001"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { rfqId: $json.id, status: $json.status, suggestedPriority: $json.suggested_priority, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries rfqId, status, suggestedPriority and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-001',\n  slug: 'rfq-triage',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-001 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Load the new RFQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load the new RFQ": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If triage_needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If triage_needed": {
+      "main": [
+        [
+          {
+            "node": "Stage triage proposal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage triage proposal": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge to buyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge to buyer": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-001",
+    "slug": "rfq-triage",
+    "trigger": "webhook",
+    "deskTrigger": "event",
+    "category": "rfq",
+    "entity": "rfqs",
+    "onDesk": true,
+    "file": "automation/n8n/WF-001-rfq-triage.json"
+  },
+  "tags": [
+    "mahar",
+    "rfq",
+    "webhook"
+  ],
+  "versionId": "WF-001-1",
+  "notes": "WF-001 — پاسخ‌دهی خودکار به استعلام: استعلام تازه را می‌خواند، اولویت و کارشناس پیشنهاد می‌دهد و پیام دریافت برای خریدار می‌فرستد."
+}

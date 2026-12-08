@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="%BASE_URL%favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%brand/mahar-mark.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="%BASE_URL%brand/mahar-mark.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1A1610" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFF9ED" media="(prefers-color-scheme: light)" />
+    <meta name="application-name" content="MAHAR" />
+    <meta name="apple-mobile-web-app-title" content="MAHAR" />
+    <meta
+      name="description"
+      content="مهار — بازار صنعتی تجهیزات قالب‌بندی سقف، شمع فلزی، داربست، ترازو و اتصالات؛ با استعلام قیمت، ثبت سفارش و پشتیبانی فنی تخصصی"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MAHAR" />
+    <meta property="og:title" content="مهار | بازار تجهیزات قالب‌بندی" />
+    <meta
+      property="og:description"
+      content="استعلام قیمت، مقایسه فنی و سفارش تجهیزات قالب‌بندی سقف و داربست برای پروژه‌های ساختمانی"
+    />
+    <meta property="og:image" content="%BASE_URL%brand/mahar-share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="%BASE_URL%brand/mahar-share.png" />
+    <title>مهار | بازار تجهیزات قالب‌بندی ساختمان</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem('mahar-db') || 'null');
+        if (saved && saved.state && saved.state.theme && saved.state.theme.mode === 'light') {
+          document.documentElement.classList.add('light');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #app-splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(60% 50% at 50% 42%, rgba(255,179,71,0.16), transparent 70%), #120f0b; color: #fff; font-family: Peyda, Vazirmatn, Tahoma, sans-serif; }
+      html.light #app-splash { background: radial-gradient(60% 50% at 50% 42%, rgba(255,179,71,0.14), transparent 70%), #fff9ed; color: #1a1610; }
+      #app-splash img { width: 84px; height: 84px; object-fit: contain; animation: app-pulse 1.6s ease-in-out infinite; }
+      #app-splash b { font-size: 15px; letter-spacing: 0.22em; font-weight: 800; }
+      #app-splash span { font-size: 11px; opacity: 0.55; }
+      @keyframes app-pulse { 50% { transform: scale(0.94); filter: drop-shadow(0 0 18px rgba(255,216,149,0.45)); } }
+      @media (prefers-reduced-motion: reduce) { #app-splash img { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="app-splash" role="status" aria-label="مهار">
+        <img src="%BASE_URL%brand/mahar-mark.svg" alt="مهار" width="84" height="84" />
+        <b>MAHAR</b>
+        <span>بازار تجهیزات قالب‌بندی</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

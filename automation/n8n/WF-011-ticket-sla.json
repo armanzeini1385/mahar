@@ -1,0 +1,580 @@
+{
+  "name": "WF-011 · Unanswered ticket SLA alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,15 * * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "tickets",
+          "cachedResultName": "tickets"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, company_id, owner_id, subject, category, priority, status, order_id, assigned_to, created_at, updated_at, ticket_messages(sender, at)\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"open,pending\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-tickets",
+      "name": "Read live tickets",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "The nested ticket_messages read is what separates \"waiting on us\" from \"waiting on the customer\". No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// settings.responseSlaHours = 8. Waiting on staff means no staff message, or none after the last customer message.\nconst SLA_HOURS = 8;\nconst t = $json;\nconst msgs = Array.isArray(t.ticket_messages) ? t.ticket_messages : [];\nconst hoursSince = (iso) => (Number.isFinite(new Date(iso).getTime()) ? (Date.now() - new Date(iso).getTime()) / 3600000 : 0);\nconst staffMsgs = msgs.filter((m) => m.sender === 'staff');\nconst customerMsgs = msgs.filter((m) => m.sender === 'customer');\nconst lastStaffAt = staffMsgs.length ? staffMsgs.map((m) => m.at).sort().slice(-1)[0] : null;\nconst lastCustomerAt = customerMsgs.length ? customerMsgs.map((m) => m.at).sort().slice(-1)[0] : null;\nconst unanswered = staffMsgs.length === 0;\nconst waitingFrom = unanswered ? t.created_at : lastCustomerAt && lastCustomerAt > lastStaffAt ? lastCustomerAt : lastStaffAt;\nconst hoursWaiting = Math.round(hoursSince(waitingFrom));\nconst breached = hoursWaiting > SLA_HOURS;\nreturn {\n  ...t,\n  unanswered,\n  hours_waiting: hoursWaiting,\n  sla_hours: SLA_HOURS,\n  ticket_breached: breached,\n  flag: breached\n};"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "tickets.status در ('open','pending') و 8 ساعت از آخرین پیام مشتری (یا از ثبت تیکت) بی‌پاسخ گذشته است."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ticket_breached",
+              "leftValue": "={{ $json.ticket_breached === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If ticket_breached",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "ticket_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "draft_agent",
+              "value": "support-reply"
+            },
+            {
+              "name": "category",
+              "value": "={{ $json.category }}"
+            },
+            {
+              "name": "linked_order",
+              "value": "={{ $json.order_id || \"\" }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "published",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Draft first reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "The support-reply agent drafts; replyTicket() is what posts it, under a support/technical user holding ticket.reply."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $json.assigned_to || $env.MAHAR_SUPPORT_USER_ID }}"
+            },
+            {
+              "name": "kind",
+              "value": "ticket"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ \"تیکت «\" + ($json.subject || $json.id) + \"» بی‌پاسخ مانده\" }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ $json.hours_waiting + \" ساعت از \" + ($json.unanswered ? \"ثبت تیکت\" : \"آخرین پیام مشتری\") + \" می‌گذرد (سقف \" + $json.sla_hours + \" ساعت).\" }}"
+            },
+            {
+              "name": "link",
+              "value": "={{ \"/ops/support/\" + $json.id }}"
+            },
+            {
+              "name": "tone",
+              "value": "={{ $json.priority === \"high\" ? \"danger\" : \"warning\" }}"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Escalate to support",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "High-priority tickets escalate on the same rule with a louder tone; nothing is sent to the customer automatically. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-011"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "ticket-sla"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "tickets"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-011"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'ticket-sla:' + $now.format('yyyy-MM-dd') + ':' + ($json.id || $execution.id) }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/ticket-sla",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-011"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { ticketId: $json.id, hoursWaiting: $json.hours_waiting, unanswered: $json.unanswered, priority: $json.priority, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries ticketId, hoursWaiting, unanswered, priority and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-011',\n  slug: 'ticket-sla',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-011 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read live tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read live tickets": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If ticket_breached",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If ticket_breached": {
+      "main": [
+        [
+          {
+            "node": "Draft first reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft first reply": {
+      "main": [
+        [
+          {
+            "node": "Escalate to support",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate to support": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-011",
+    "slug": "ticket-sla",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "ticket",
+    "entity": "tickets",
+    "onDesk": false,
+    "file": "automation/n8n/WF-011-ticket-sla.json"
+  },
+  "tags": [
+    "mahar",
+    "ticket",
+    "schedule"
+  ],
+  "versionId": "WF-011-1",
+  "notes": "WF-011 — هشدار تیکت بی‌پاسخ: تیکت‌های باز یا در انتظار که از سقف زمان پاسخ گذشته‌اند را با پیش‌نویس پاسخ به پشتیبانی نشان می‌دهد."
+}

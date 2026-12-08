@@ -1,0 +1,689 @@
+/* Peyda — primary Persian typeface */
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-extrabold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/peyda/peyda-black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* Vazirmatn kept as fallback while Peyda loads */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── MAHAR · brand ramp (official palette) ───────────────────────────
+   Primary #FFB347 · Secondary #FFC76B · Soft #FFD895 · Light #FFE4B3
+   Cream #FFF2D9 · Off white #FFF9ED · plus warm technical neutrals     */
+:root {
+  --mahar-primary: 255 179 71; /* #FFB347 */
+  --mahar-secondary: 255 199 107; /* #FFC76B */
+  --mahar-soft: 255 216 149; /* #FFD895 */
+  --mahar-light: 255 228 179; /* #FFE4B3 */
+  --mahar-cream: 255 242 217; /* #FFF2D9 */
+  --mahar-offwhite: 255 249 237; /* #FFF9ED */
+  --mahar-charcoal: 26 22 16; /* #1A1610 */
+  --mahar-ink: 26 18 6; /* ink used on bright orange fills */
+  --mahar-muted: 107 91 69; /* warm gray */
+  --mahar-steel: 53 88 107; /* #35586B — technical neutral of the MAHAR kit */
+  --mahar-steel-soft: 169 193 205; /* #A9C1CD */
+
+  /* Fixed brand surfaces — identical in both themes (plates, hero cards) */
+  --brand: var(--mahar-primary);
+  --brand-bright: var(--mahar-secondary);
+  --brand-darker: 169 100 10; /* #A9640A */
+  --brand-ink: var(--mahar-ink);
+  --brand-paper: var(--mahar-offwhite);
+}
+
+/* ── Design tokens · Dark (default): warm charcoal + orange ────────── */
+:root {
+  --primary: var(--mahar-primary);
+  --primary-hover: var(--mahar-secondary);
+  --primary-bright: var(--mahar-soft);
+  --primary-soft: 92 64 24;
+  --secondary: var(--mahar-secondary);
+  --on-primary: var(--mahar-ink);
+
+  --background: 18 15 11;
+  --surface: 26 22 16;
+  --surface-elevated: 34 28 21;
+  --surface-deep: 45 37 27;
+  --text-primary: var(--mahar-offwhite);
+  --text-secondary: 201 185 159;
+  --border: 214 178 128;
+
+  --success: 74 222 128;
+  --success-bg: 16 44 30;
+  --warning: 250 204 21;
+  --warning-bg: 48 38 12;
+  --danger: 248 113 113;
+  --danger-bg: 48 22 20;
+  --info: 127 168 190;
+  --info-bg: 18 34 44;
+  --steel: var(--mahar-steel-soft);
+  --steel-deep: 45 38 28;
+
+  --white: var(--text-primary);
+  --ink-950: 12 10 7;
+  --ink-900: var(--background);
+  --ink-850: var(--surface);
+  --ink-800: var(--surface-elevated);
+  --ink-700: var(--surface-deep);
+  --scrim: 10 8 5;
+  --on-scrim: var(--mahar-offwhite);
+
+  --line: var(--border);
+  --sheen: rgba(255, 214, 160, 0.05);
+  --sheen-2: rgba(255, 214, 160, 0.01);
+  --inset-highlight: rgba(255, 226, 190, 0.07);
+  --card-shadow: 0 28px 64px -36px rgba(0, 0, 0, 0.92);
+  --float-shadow: 0 20px 46px -20px rgba(0, 0, 0, 0.9);
+  --brand-shadow: 0 14px 34px -14px rgba(255, 179, 71, 0.6);
+  --glow: 0 0 48px rgba(255, 179, 71, 0.16);
+  --brand-gradient: linear-gradient(120deg, #ffd895 0%, #ffb347 48%, #c2760a 100%);
+  --backdrop: rgba(8, 6, 4, 0.68);
+  --glass-bg: rgba(26, 22, 16, 0.76);
+  --dropdown-bg: rgba(24, 20, 15, 0.985);
+  --ring-soft: rgba(255, 179, 71, 0.18);
+  --chart-grid: rgba(214, 178, 128, 0.07);
+  --chart-axis: rgba(255, 249, 237, 0.4);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Design tokens · Light (independent palette, not an inversion) ─── */
+html.light {
+  color-scheme: light;
+  --primary: 169 100 10; /* #A9640A — text-safe MAHAR orange on cream (4.6:1) */
+  --primary-hover: 138 79 5; /* #8A4F05 */
+  --primary-bright: 214 143 45;
+  --primary-soft: var(--mahar-light);
+  --secondary: 194 118 10;
+  --on-primary: var(--mahar-offwhite);
+
+  --background: var(--mahar-offwhite);
+  --surface: 255 255 255;
+  --surface-elevated: var(--mahar-cream);
+  --surface-deep: var(--mahar-light);
+  --text-primary: 38 30 18;
+  --text-secondary: 107 91 69;
+  --border: 232 205 160;
+
+  --success: 28 106 74;
+  --success-bg: 223 243 232;
+  --warning: 154 84 6;
+  --warning-bg: 255 240 214;
+  --danger: 163 58 50;
+  --danger-bg: 251 233 231;
+  --info: 29 92 125;
+  --info-bg: 221 235 244;
+  --steel: var(--mahar-steel);
+  --steel-deep: var(--mahar-cream);
+
+  --white: var(--text-primary);
+  --ink-950: 255 253 250;
+  --ink-900: var(--background);
+  --ink-850: var(--surface);
+  --ink-800: var(--surface-elevated);
+  --ink-700: var(--surface-deep);
+  --scrim: 38 28 14;
+  --on-scrim: var(--mahar-offwhite);
+
+  --line: var(--border);
+  --sheen: rgba(255, 255, 255, 0.94);
+  --sheen-2: rgba(255, 250, 240, 0.6);
+  --inset-highlight: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 24px 50px -32px rgba(122, 76, 16, 0.24), 0 2px 6px -2px rgba(122, 76, 16, 0.06);
+  --float-shadow: 0 18px 38px -18px rgba(122, 76, 16, 0.24);
+  --brand-shadow: 0 14px 30px -14px rgba(169, 100, 10, 0.5);
+  --glow: 0 0 40px rgba(255, 179, 71, 0.22);
+  --backdrop: rgba(48, 33, 12, 0.34);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --dropdown-bg: rgba(255, 255, 255, 0.995);
+  --ring-soft: rgba(169, 100, 10, 0.16);
+  --chart-grid: rgba(122, 76, 16, 0.09);
+  --chart-axis: rgba(38, 30, 18, 0.5);
+}
+
+html.light .mesh {
+  background:
+    radial-gradient(58% 48% at 12% 0%, rgba(255, 179, 71, 0.2), transparent 60%),
+    radial-gradient(52% 44% at 92% 4%, rgba(255, 216, 149, 0.28), transparent 66%),
+    radial-gradient(46% 42% at 50% 100%, rgba(194, 118, 10, 0.08), transparent 62%);
+}
+
+html.light .grid-bg {
+  background-image: linear-gradient(rgba(122, 76, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 76, 16, 0.06) 1px, transparent 1px);
+}
+
+html.light ::selection {
+  background: rgba(255, 179, 71, 0.38);
+  color: rgb(var(--mahar-charcoal));
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #fff2d9;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #e8cda0;
+  border-color: #fff2d9;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #d9b87e;
+}
+
+
+@layer base {
+  * {
+    @apply border-line/10;
+  }
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink-900 text-white antialiased;
+    font-family: 'Peyda', 'Vazirmatn', system-ui, sans-serif;
+    font-feature-settings: 'ss01';
+    min-height: 100vh;
+  }
+  html[lang='en'] body {
+    font-family: 'Space Grotesk', 'Peyda', 'Vazirmatn', system-ui, sans-serif;
+  }
+  ::selection {
+    background: rgba(255, 179, 71, 0.34);
+    color: #fff;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #120f0b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a231a;
+    border-radius: 999px;
+    border: 2px solid #120f0b;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3025;
+  }
+  input[type='range'] {
+    accent-color: rgb(var(--primary));
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary) / 0.55);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Surfaces — solid, deep, mockup-like card language */
+  .surface {
+    border-radius: 1.75rem;
+    border: 1px solid rgb(var(--line) / 0.08);
+    background:
+      linear-gradient(180deg, var(--sheen), var(--sheen-2)),
+      rgb(var(--surface));
+    box-shadow: var(--card-shadow), inset 0 1px 0 var(--inset-highlight);
+  }
+  .surface-soft {
+    border-radius: 1.35rem;
+    border: 1px solid rgb(var(--line) / 0.07);
+    background: rgb(var(--surface-elevated) / 0.86);
+    box-shadow: inset 0 1px 0 var(--inset-highlight);
+  }
+  .surface-lift {
+    @apply transition duration-300;
+  }
+  .surface-lift:hover {
+    border-color: rgb(var(--line) / 0.16);
+    transform: translateY(-2px);
+    box-shadow: var(--float-shadow), inset 0 1px 0 var(--inset-highlight);
+  }
+  .glass {
+    border-radius: 1.75rem;
+    border: 1px solid rgb(var(--line) / 0.09);
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: var(--card-shadow), inset 0 1px 0 var(--inset-highlight);
+  }
+  .glass-soft {
+    border-radius: 1.25rem;
+    border: 1px solid rgb(var(--line) / 0.08);
+    background: rgb(var(--surface-elevated) / 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .card-hover {
+    @apply transition duration-300;
+  }
+  .card-hover:hover {
+    border-color: rgb(var(--line) / 0.18);
+    transform: translateY(-2px);
+    background: rgb(var(--surface-elevated));
+  }
+  .text-gradient {
+    @apply bg-gradient-to-l from-primary via-steel to-primary bg-clip-text text-transparent;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-white/55;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-white/10 bg-ink-850/80 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-primary/50 focus:ring-2 focus:ring-primary/15;
+  }
+  .select {
+    @apply input appearance-none;
+    background-image: linear-gradient(45deg, transparent 50%, rgb(var(--white) / 0.45) 50%),
+      linear-gradient(135deg, rgb(var(--white) / 0.45) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-inline-end: 2.2rem;
+  }
+  html[dir='rtl'] .select {
+    background-position: 18px 50%, 23px 50%;
+  }
+  .btn-base {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .grid-bg {
+    background-image: linear-gradient(rgba(255, 179, 71, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 179, 71, 0.06) 1px, transparent 1px);
+    background-size: 46px 46px;
+  }
+  .mesh {
+    background:
+      radial-gradient(60% 50% at 15% 0%, rgba(255, 179, 71, 0.14), transparent 60%),
+      radial-gradient(50% 45% at 90% 5%, rgba(255, 216, 149, 0.08), transparent 65%),
+      radial-gradient(45% 40% at 50% 100%, rgba(107, 63, 5, 0.4), transparent 60%);
+  }
+  .spotlight {
+    background: radial-gradient(60% 55% at 50% 0%, rgb(var(--primary) / 0.1), transparent 70%);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70;
+  }
+  .divider {
+    @apply h-px w-full bg-white/10;
+  }
+
+  /* Mockup primitives */
+  .display-num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35;
+  }
+  .icon-btn {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/65 transition duration-200 hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95;
+  }
+  .icon-tile {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05];
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition;
+  }
+  .brand-plate {
+    background: var(--brand-gradient);
+    color: rgb(var(--brand-ink));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 28px 60px -28px rgba(255, 179, 71, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  html.light .brand-plate {
+    box-shadow: 0 26px 54px -26px rgba(194, 118, 10, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .media-card {
+    @apply relative overflow-hidden rounded-3xl border border-white/10;
+    box-shadow: var(--card-shadow);
+  }
+  .media-card img {
+    @apply size-full object-cover transition duration-700;
+  }
+  .media-card:hover img {
+    transform: scale(1.045);
+  }
+  .week-chip {
+    @apply flex size-10 flex-col items-center justify-center rounded-full border text-xs font-semibold transition;
+  }
+  .week-chip[data-active='true'] {
+    border-color: rgb(var(--primary));
+    color: rgb(var(--primary));
+    box-shadow: 0 0 0 4px rgb(var(--primary) / 0.12), 0 10px 24px -14px rgb(var(--primary) / 0.7);
+    background: rgb(var(--primary) / 0.08);
+  }
+  .nav-float {
+    border: 1px solid rgb(var(--line) / 0.09);
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: var(--float-shadow), inset 0 1px 0 var(--inset-highlight);
+  }
+  .pop-panel {
+    border-radius: 1.35rem;
+    border: 1px solid rgb(var(--line) / 0.12);
+    background: var(--dropdown-bg);
+    box-shadow: var(--float-shadow), inset 0 1px 0 var(--inset-highlight);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    animation: popIn 0.28s var(--ease-spring) both;
+    transform-origin: top;
+  }
+  .pop-backdrop {
+    background: var(--backdrop);
+    animation: fadeIn 0.2s ease-out both;
+  }
+
+  /* Overlay system */
+  .overlay-root {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+  .overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fadeIn 0.24s ease-out both;
+  }
+  .modal-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-height: min(90vh, calc(100dvh - 2rem));
+    overflow-y: auto;
+    animation: panelIn 0.34s var(--ease-out) both;
+    align-self: flex-end;
+  }
+  @media (min-width: 640px) {
+    .overlay-root {
+      align-items: center;
+      padding: 1.5rem;
+    }
+    .modal-panel {
+      align-self: center;
+    }
+  }
+  .sheet-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheetIn 0.36s var(--ease-out) both;
+  }
+  .drawer-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: min(88vw, 24rem);
+    overflow-y: auto;
+    animation: slideEnd 0.34s var(--ease-out) both;
+  }
+  .drawer-panel[data-side='start'] {
+    inset-inline-start: 0;
+    animation-name: slideStart;
+  }
+  .drawer-panel[data-side='end'] {
+    inset-inline-end: 0;
+  }
+  html[dir='rtl'] .drawer-panel[data-side='end'] {
+    animation-name: slideStart;
+  }
+  html[dir='rtl'] .drawer-panel[data-side='start'] {
+    animation-name: slideEnd;
+  }
+
+  /* Rail scroll for mockup-style horizontal cards */
+  .rail {
+    @apply flex gap-3 overflow-x-auto pb-1;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+  }
+
+  /* A grid item defaults to min-width:auto, so one wide table or chart inside a single
+     card raises the floor for the whole document. Items shrink instead, and the
+     overflow-x wrappers already inside each card take over. Children that declare a
+     min-width utility keep it, since the utilities layer wins over this one. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  /* Business-card language: white field, soft curves, green waves */
+  .paper-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    border: 1px solid rgba(107, 63, 5, 0.12);
+    background:
+      radial-gradient(70% 60% at 85% 0%, rgba(255, 216, 149, 0.1), transparent 65%),
+      linear-gradient(180deg, #ffffff 0%, rgb(var(--brand-paper)) 100%);
+    color: rgb(var(--mahar-charcoal));
+    box-shadow: 0 26px 60px -34px rgba(107, 63, 5, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .mahar-wordmark {
+    font-family: 'Space Grotesk', 'Peyda', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  .no-print,
+  [data-no-print] {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .surface,
+  .glass,
+  .paper-card {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@layer utilities {
+  .animate-page {
+    animation: pageIn 0.45s var(--ease-out);
+  }
+  .animate-rise {
+    animation: rise 0.55s var(--ease-out) both;
+  }
+  .animate-pop {
+    animation: popIn 0.32s var(--ease-spring) both;
+  }
+  .delay-1 {
+    animation-delay: 70ms;
+  }
+  .delay-2 {
+    animation-delay: 140ms;
+  }
+  .delay-3 {
+    animation-delay: 210ms;
+  }
+  .delay-4 {
+    animation-delay: 280ms;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideStart {
+  from {
+    opacity: 0.4;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes slideEnd {
+  from {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

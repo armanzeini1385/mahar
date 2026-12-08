@@ -1,0 +1,794 @@
+{
+  "name": "WF-013 · Daily SLA digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "The cron is evaluated in the workflow timezone (Asia/Tehran), not UTC."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rfqs",
+          "cachedResultName": "rfqs"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, status, priority, created_at, updated_at\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"new,review\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-rfqs",
+      "name": "Count RFQs past SLA",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Only un-quoted stages count: a quoted RFQ waits on the buyer, not on us. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "tickets",
+          "cachedResultName": "tickets"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, status, priority, category, created_at, updated_at\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"open,pending\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-tickets",
+      "name": "Count open tickets",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        180
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "openTickets() uses these same two statuses in the support desk header. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "getAll",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "orders",
+          "cachedResultName": "orders"
+        },
+        "returnAll": true,
+        "query": "{\n  \"select\": \"id, status, delivery_date, tracking_code, created_at\",\n  \"filters\": [\n    {\n      \"column\": \"status\",\n      \"operator\": \"in\",\n      \"value\": \"confirmed,picking,loading,shipped\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "read-orders",
+      "name": "Count late orders",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        360
+      ],
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "Still-open stages, so a missed delivery_date can be compared against today. No credential is stored in this file."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "mahar_source",
+              "value": "rfqs"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "stamp-rfqs",
+      "name": "Stamp rfqs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "Tags the row with its source table so the merge can still tell the desks apart."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "mahar_source",
+              "value": "tickets"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "stamp-tickets",
+      "name": "Stamp tickets",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        180
+      ],
+      "notesInStack": true,
+      "notes": "Tags the row with its source table so the merge can still tell the desks apart."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "mahar_source",
+              "value": "orders"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "stamp-orders",
+      "name": "Stamp orders",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        360
+      ],
+      "notesInStack": true,
+      "notes": "Tags the row with its source table so the merge can still tell the desks apart."
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberOfInputs": 3
+      },
+      "id": "merge",
+      "name": "Merge 3 sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        780,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "Append mode: one stream of stamped rows from all reads, no key matching."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// The merge gives one mixed stream; the source stamp says which desk each row came from.\nconst SLA_HOURS = 8;\nconst rows = $input.all().map((i) => i.json);\nconst hoursSince = (iso) => (Date.now() - new Date(iso).getTime()) / 3600000;\nconst rfqs = rows.filter((r) => r.mahar_source === 'rfqs');\nconst tickets = rows.filter((r) => r.mahar_source === 'tickets');\nconst orders = rows.filter((r) => r.mahar_source === 'orders');\nconst lateRfqs = rfqs.filter((r) => hoursSince(r.created_at) > SLA_HOURS);\nconst urgentTickets = tickets.filter((t) => t.priority === 'high');\nconst midnight = new Date();\nmidnight.setHours(0, 0, 0, 0);\nconst lateOrders = orders.filter((o) => o.delivery_date && new Date(o.delivery_date) < midnight && o.status !== 'shipped');\nconst findings = lateRfqs.length + tickets.length + lateOrders.length;\nreturn [{\n  json: {\n    run_date: new Date().toISOString().slice(0, 10),\n    late_rfqs: lateRfqs.length,\n    open_rfqs: rfqs.length,\n    open_tickets: tickets.length,\n    urgent_tickets: urgentTickets.length,\n    open_orders: orders.length,\n    late_orders: lateOrders.length,\n    processed: findings,\n    has_findings: findings > 0,\n    flag: findings > 0\n  }\n}];"
+      },
+      "id": "enrich",
+      "name": "Evaluate rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "سه شمارش در یک اجرا: استعلام عقب‌افتاده (بیش از 8 ساعت)، تیکت باز/در انتظار، سفارش گذشته از تاریخ تحویل."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has_findings",
+              "leftValue": "={{ $json.has_findings === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-eligible",
+      "name": "If has_findings",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "true → act on the row · false → log a skipped run, so the desk can tell \"checked and empty\" from \"never ran\"."
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "digest_line",
+              "value": "={{ \"استعلام عقب‌افتاده: \" + $json.late_rfqs + \" · تیکت باز: \" + $json.open_tickets + \" (\" + $json.urgent_tickets + \" فوری) · معوق تحویل: \" + $json.late_orders }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "late_rfqs",
+              "value": "={{ $json.late_rfqs }}"
+            },
+            {
+              "name": "open_tickets",
+              "value": "={{ $json.open_tickets }}"
+            },
+            {
+              "name": "late_orders",
+              "value": "={{ $json.late_orders }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "act",
+      "name": "Compose ops digest",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -120
+      ],
+      "notesInStack": true,
+      "notes": "Numbers only. Ops reads them on the desk; no order, RFQ or ticket is changed by this run."
+    },
+    {
+      "parameters": {
+        "authentication": "serviceApi",
+        "resource": "row",
+        "operation": "insert",
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "notifications",
+          "cachedResultName": "notifications"
+        },
+        "insertData": "defineBelow",
+        "columns": {
+          "column": [
+            {
+              "name": "user_id",
+              "value": "={{ $env.MAHAR_OPS_USER_ID }}"
+            },
+            {
+              "name": "kind",
+              "value": "system"
+            },
+            {
+              "name": "title_fa",
+              "value": "={{ \"خلاصهٔ عملیات \" + $json.run_date }}"
+            },
+            {
+              "name": "body_fa",
+              "value": "={{ \"استعلام عقب‌افتاده: \" + $json.late_rfqs + \" از \" + $json.open_rfqs + \" · تیکت باز: \" + $json.open_tickets + \" · سفارش باز: \" + $json.open_orders + \" · معوق تحویل: \" + $json.late_orders }}"
+            },
+            {
+              "name": "link",
+              "value": "/ops"
+            },
+            {
+              "name": "tone",
+              "value": "={{ $json.late_rfqs + $json.late_orders > 0 ? \"warning\" : \"info\" }}"
+            },
+            {
+              "name": "read",
+              "value": false
+            },
+            {
+              "name": "at",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "notify",
+      "name": "Send to ops manager",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 4000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "One row per night for ops, not one per stale record — those are WF-002, WF-008 and WF-011. kind must stay inside notification_kind (rfq, order, invoice, stock, credit, ticket, content, system); the column enum rejects anything else."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Nothing qualified in this pass — still report it, so the desk knows the flow checked.\nreturn { ...$json, outcome: 'skipped', processed: 0 };"
+      },
+      "id": "mark-skipped",
+      "name": "Mark skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": false,
+        "values": {
+          "string": [
+            {
+              "name": "workflowId",
+              "value": "WF-013"
+            },
+            {
+              "name": "workflowSlug",
+              "value": "daily-digest"
+            },
+            {
+              "name": "trigger",
+              "value": "schedule"
+            },
+            {
+              "name": "entity",
+              "value": "rfqs+tickets+orders"
+            },
+            {
+              "name": "source",
+              "value": "n8n:WF-013"
+            },
+            {
+              "name": "runAt",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "outcome",
+              "value": "={{ $json.outcome || 'success' }}"
+            },
+            {
+              "name": "idempotencyKey",
+              "value": "={{ 'daily-digest:' + $now.format('yyyy-MM-dd') + ':' + $execution.id }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "processed",
+              "value": "={{ Number($json.processed ?? 1) }}"
+            }
+          ],
+          "boolean": [
+            {
+              "name": "reported",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare",
+      "name": "Prepare & idempotency",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        0
+      ],
+      "notesInStack": true,
+      "notes": "A repeated idempotencyKey gets the first response back, so a retried schedule run cannot notify the same customer twice in a day."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAHAR_API_BASE }}/automation/daily-digest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Mahar-Workflow",
+              "value": "WF-013"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + ($env.MAHAR_INTERNAL_TOKEN || \"\") }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflowId: $json.workflowId, slug: $json.workflowSlug, trigger: $json.trigger, entity: $json.entity, source: $json.source, runAt: $json.runAt, result: $json.outcome, items: $json.processed, idempotencyKey: $json.idempotencyKey, payload: { runDate: $json.run_date, lateRfqs: $json.late_rfqs, openTickets: $json.open_tickets, lateOrders: $json.late_orders, runAt: $json.runAt } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "call-api",
+      "name": "Log run to Mahar API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notesInStack": true,
+      "notes": "server/api.mjs rejects the call unless payload carries runDate, lateRfqs, openTickets, lateOrders and runAt. Base URL and token come from the n8n environment, never from this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "accepted",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "normalize": false,
+        "options": {}
+      },
+      "id": "if-accepted",
+      "name": "If API accepted",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  ...$json,\n  workflowId: 'WF-013',\n  slug: 'daily-digest',\n  loggedAt: new Date().toISOString(),\n  status: 'success'\n};"
+      },
+      "id": "log-success",
+      "name": "Log success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const detail = $json && $json.error ? $json.error : 'the intake API did not accept this run';\nthrow new Error('WF-013 could not log its run: ' + detail);"
+      },
+      "id": "raise-error",
+      "name": "Raise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        120
+      ],
+      "notesInStack": true,
+      "notes": "Failing loudly is what lets the shared error workflow (WF-014) report the run as failed."
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Count RFQs past SLA",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Count open tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Count late orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count RFQs past SLA": {
+      "main": [
+        [
+          {
+            "node": "Stamp rfqs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count open tickets": {
+      "main": [
+        [
+          {
+            "node": "Stamp tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count late orders": {
+      "main": [
+        [
+          {
+            "node": "Stamp orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp rfqs": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp tickets": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Stamp orders": {
+      "main": [
+        [
+          {
+            "node": "Merge 3 sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge 3 sources": {
+      "main": [
+        [
+          {
+            "node": "Evaluate rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate rule": {
+      "main": [
+        [
+          {
+            "node": "If has_findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If has_findings": {
+      "main": [
+        [
+          {
+            "node": "Compose ops digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose ops digest": {
+      "main": [
+        [
+          {
+            "node": "Send to ops manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to ops manager": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark skipped": {
+      "main": [
+        [
+          {
+            "node": "Prepare & idempotency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare & idempotency": {
+      "main": [
+        [
+          {
+            "node": "Log run to Mahar API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run to Mahar API": {
+      "main": [
+        [
+          {
+            "node": "If API accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If API accepted": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tehran",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "mahar-export",
+    "templateCredsSetupCompleted": false,
+    "workflowId": "WF-013",
+    "slug": "daily-digest",
+    "trigger": "schedule",
+    "deskTrigger": "schedule",
+    "category": "system",
+    "entity": "rfqs+tickets+orders",
+    "onDesk": true,
+    "file": "automation/n8n/WF-013-daily-digest.json"
+  },
+  "tags": [
+    "mahar",
+    "system",
+    "schedule"
+  ],
+  "versionId": "WF-013-1",
+  "notes": "WF-013 — گزارش روزانه SLA: استعلام‌های معادل زمان پاسخ، تیکت‌های باز و سفارش‌های عقب‌افتاده را در یک خلاصه برای مدیر عملیات می‌آورد."
+}
