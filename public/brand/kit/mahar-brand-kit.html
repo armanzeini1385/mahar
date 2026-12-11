@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مهار — کیت هویت بصری و کاتالوگ برند</title>
+<style>
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-light.woff2') format('woff2'); font-weight: 300; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-medium.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-semibold.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-extrabold.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Peyda'; src: url('../../fonts/peyda/peyda-black.woff2') format('woff2'); font-weight: 900; }
+  @font-face { font-family: 'Archivo'; src: url('./fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62.5% 125%; }
+
+  :root {
+    --ink: #1A1610; --paper: #FFF9ED; --amber: #FFB347; --amber2: #FFC76B;
+    --soft: #FFD895; --light: #FFE4B3; --cream: #FFF2D9; --deep: #A9640A;
+    --steel: #35586B; --steel-soft: #A9C1CD; --muted: #6B5B45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #dedbd3; font-family: Peyda, sans-serif; color: var(--ink); }
+  .board { width: 1440px; height: 1020px; margin: 0 auto; position: relative; overflow: hidden; display: none; }
+  body.all .board { display: block; border-bottom: 6px solid #b9b5ab; }
+  .p { position: absolute; inset: 0; padding: 56px 64px; }
+  .ink { background: var(--ink); color: var(--paper); }
+  .paper { background: var(--paper); }
+  .cream { background: var(--cream); }
+  .amberbg { background: var(--amber); }
+
+  .lat { font-family: Archivo, sans-serif; font-variation-settings: 'wdth' 112, 'wght' 700; letter-spacing: .18em; }
+  .kick { font-family: Archivo, sans-serif; font-size: 12px; font-variation-settings: 'wdth' 100, 'wght' 700; letter-spacing: .3em; text-transform: uppercase; opacity: .5; }
+  .fa-kick { font-size: 13px; font-weight: 600; letter-spacing: -.01em; opacity: .55; }
+  .num { font-size: 11px; font-weight: 500; opacity: .4; }
+  .h1 { font-size: 64px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+  .h2 { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -.015em; }
+  .h3 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .bd { font-size: 15.5px; font-weight: 400; line-height: 1.85; }
+  .sm { font-size: 13px; line-height: 1.75; opacity: .75; }
+  .xs { font-size: 11.5px; line-height: 1.6; opacity: .6; }
+
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid currentColor; padding-bottom: 14px; margin-bottom: 34px; opacity: .9; }
+  .grid { display: grid; gap: 28px; }
+  .card { border: 1.5px solid rgba(26,22,16,.14); padding: 22px; }
+  .ink .card { border-color: rgba(255,249,237,.18); }
+  .art { display: flex; align-items: center; justify-content: center; }
+  svg { display: block; }
+  .fit svg { width: 100%; height: auto; }
+  .rule { height: 1.5px; background: currentColor; opacity: .15; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border: 1.2px solid currentColor; border-radius: 999px; opacity: .7; }
+  ol.st { list-style: none; counter-reset: s; display: grid; gap: 18px; }
+  ol.st > li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+  ol.st > li::before { content: counter(s, decimal-leading-zero); font-family: Archivo; font-weight: 800; font-size: 15px; opacity: .45; letter-spacing: .06em; }
+  .swatch { height: 108px; border-radius: 3px; display: flex; align-items: flex-end; padding: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body class="all">
+
+<!-- ═══════════════ ۱ · جلد ═══════════════ -->
+<section class="board ink" id="b1"><div class="p">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div class="kick">BRAND IDENTITY KIT</div>
+    <div class="kick">MAHAR / ۱۴۰۵</div>
+  </div>
+  <div style="height:78px"></div>
+  <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center">
+    <div>
+      <div style="width:300px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123.66 48" width="123.66" height="48">
+<g fill="#FFF9ED">
+<g transform="translate(75.66 0)">  <path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+  <path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></g>
+<g transform="translate(8.92468 5) scale(0.0309)"><path d="M43,971L0,838L163,782Q196,771 216,743.5Q236,716 236,681L236,311L380,311L380,666Q380,709 367,748.5Q354,788 330.5,821Q307,854 274,879Q241,904 201,917L43,971ZM689,693Q689,707 675,707L655,707Q615,707 579,691.5Q543,676 517,650Q491,624 475.5,588Q460,552 460,512L460,0L605,0L605,509Q605,521 613,529Q621,537 633,537L675,537Q681,537 685,541.5Q689,546 689,552L689,693ZM708,537L708,454Q708,417 722.5,384Q737,351 761.5,326.5Q786,302 819,288Q852,274 889,274L921,274Q953,274 981.5,284.5Q1010,295 1033,314Q1056,333 1072,359Q1088,385 1094,416L1110,491Q1119,533 1108.5,571.5Q1098,610 1073,640Q1048,670 1011.5,687.5Q975,705 933,705L929,705Q885,705 849,692L849,703Q849,711 854.5,718Q860,725 867,727L992,772L1112,631Q1149,587 1192,562Q1235,537 1292,537L1307,537Q1312,537 1316.5,541Q1321,545 1321,551L1321,692Q1321,698 1317,702.5Q1313,707 1307,707L1275,707Q1257,707 1239.5,715.5Q1222,724 1210,741Q1203,750 1188.5,768.5Q1174,787 1156,810Q1138,833 1119,857Q1100,881 1085,899.5Q1070,918 1061.5,928.5Q1053,939 1056,935L787,845Q770,839 755.5,824Q741,809 731,789Q721,769 715.5,747Q710,725 710,707L675,707Q669,707 664.5,702.5Q660,698 660,692L660,551Q660,545 664.5,541Q669,537 675,537L708,537ZM852,456L852,536L958,536Q964,536 967.5,531.5Q971,527 970,521L958,456Q954,440 939,440L868,440Q862,440 857,444.5Q852,449 852,456ZM1527,537L1660,537L1660,447Q1659,440 1654.5,434.5Q1650,429 1642,429L1549,429Q1542,429 1537.5,433.5Q1533,438 1531,443L1516,524Q1514,529 1517.5,533Q1521,537 1527,537ZM1371,510L1391,406Q1397,375 1412.5,348.5Q1428,322 1451.5,303Q1475,284 1504,273.5Q1533,263 1564,263L1620,263Q1658,263 1691.5,277.5Q1725,292 1750,317Q1775,342 1789.5,376Q1804,410 1804,448L1804,559Q1804,588 1792,615Q1780,642 1759.5,662.5Q1739,683 1712.5,695Q1686,707 1656,707L1546,707Q1518,707 1490.5,697Q1463,687 1438,655Q1414,684 1386,695.5Q1358,707 1327,707L1307,707Q1302,707 1297.5,703Q1293,699 1293,693L1293,550Q1293,537 1307,537L1337,537Q1350,537 1358.5,529.5Q1367,522 1371,510Z" fill="#FFF9ED"/></g>
+<g transform="translate(0 39) scale(0.01047)"><path d="M0,687.54L0,0L318.61,0L436.48,298.11Q444.02,316.82 453.62,344.78Q463.22,372.74 473,402.06Q482.78,431.39 490.06,454.13L497.06,454.13Q503.89,433.3 513.45,405.48Q523,377.65 533.1,348.92Q543.2,320.19 551.2,299.02L669.07,0L978.87,0L978.87,687.54L775.24,687.54L775.24,332.75Q775.24,311.41 775.74,285.52Q776.24,259.62 777.24,234.51Q778.24,209.39 778.7,191.13L770.7,191.13Q764.61,210.47 755.79,236.64Q746.98,262.8 738.16,288.42Q729.35,314.04 721.8,332.75L577.74,687.54L391.15,687.54L246.63,332.75Q236.54,306.23 226.96,279.3Q217.37,252.36 210.05,229.06Q202.74,205.76 197.74,191.13L189.74,191.13Q190.74,205.3 191.24,228.6Q191.74,251.91 192.24,278.84Q192.74,305.78 192.74,332.75L192.74,687.54L0,687.54ZM1418.8,687.54L1756.83,0L1983.17,0L2321.19,687.54L2100.94,687.54L2048.98,577.37L1680.02,577.37L1628.61,687.54L1418.8,687.54ZM1748.17,428.28L1980.83,428.28L1918.22,288.54Q1914.3,279.17 1907.25,262.02Q1900.2,244.86 1892.6,225.35Q1885,205.84 1878.59,189.07Q1872.17,172.3 1869,164.23L1861.54,164.23Q1854.17,182.6 1844.58,206.43Q1834.98,230.26 1826.11,252.63Q1817.24,275 1810.78,289L1748.17,428.28ZM2761,687.54L2761,0L2964.63,0L2964.63,255.87L3377.28,255.87L3377.28,0L3580.91,0L3580.91,687.54L3377.28,687.54L3377.28,419.76L2964.63,419.76L2964.63,687.54L2761,687.54ZM4020.8,687.54L4358.83,0L4585.17,0L4923.19,687.54L4702.94,687.54L4650.98,577.37L4282.02,577.37L4230.61,687.54L4020.8,687.54ZM4350.17,428.28L4582.83,428.28L4520.22,288.54Q4516.3,279.17 4509.25,262.02Q4502.2,244.86 4494.6,225.35Q4487,205.84 4480.59,189.07Q4474.17,172.3 4471,164.23L4463.54,164.23Q4456.17,182.6 4446.58,206.43Q4436.98,230.26 4428.11,252.63Q4419.24,275 4412.78,289L4350.17,428.28ZM5363,687.54L5363,0L5935.26,0Q6010.43,0 6059.65,30.86Q6108.87,61.71 6133.5,112.12Q6158.13,162.52 6158.13,222.06Q6158.13,287.41 6127.17,340.91Q6096.22,394.41 6034.02,425.5L6174.59,687.54L5944.89,687.54L5830.85,458.84L5566.63,458.84L5566.63,687.54L5363,687.54ZM5566.63,308.39L5868.8,308.39Q5905.48,308.39 5927.45,286.32Q5949.41,264.26 5949.41,227.78Q5949.41,203.13 5939.5,185.89Q5929.59,168.65 5911.66,159.78Q5893.74,150.91 5868.8,150.91L5566.63,150.91L5566.63,308.39Z" fill="#A9C1CD"/></g>
+</g>
+</svg></div>
+      <div style="height:44px"></div>
+      <div class="h1">کیت هویت بصری<br />و کاتالوگ برند</div>
+      <div style="height:22px"></div>
+      <div class="bd" style="max-width:460px;opacity:.8">مهار، بازار صنعتی قالب و تجهیزات ساختمانی است؛ جایی که پیمانکار، کارگاه و تأمین‌کننده در یک شبکهٔ تخصصی به هم می‌رسند. این کیت، قوانین نشان، رنگ، تایپوگرافی و کاربرد آن را در تمام نقاط تماس تعریف می‌کند.</div>
+      <div style="height:34px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="tag">نشان و معنا</span><span class="tag">رنگ</span><span class="tag">تایپوگرافی</span>
+        <span class="tag">حریم و اندازه</span><span class="tag">کاربردها</span><span class="tag">بافت و تصویر</span>
+      </div>
+    </div>
+    <div style="display:grid;place-items:center">
+      <div style="width:420px"><div style="background:#FFF9ED;padding:9% 9% 10%;border-radius:6px;box-shadow:0 26px 54px rgba(0,0,0,.4)"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div></div>
+      <div style="height:26px"></div>
+      <div class="lat" style="font-size:13px;opacity:.55;letter-spacing:.34em">FORMWORK · SCAFFOLD · TOOLS</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:56px;right:64px;left:64px;display:flex;justify-content:space-between;align-items:center">
+    <div class="sm">نسخهٔ ۱٫۰ — ۱۷ آذر ۱۴۰۵</div>
+    <div style="flex:1;margin:0 24px;height:1.5px;background:currentColor;opacity:.2"></div>
+    <div class="sm">mahar.app</div>
+  </div>
+</div></section>
+
+<!-- ═══════════════ ۲ · نشان و معنا ═══════════════ -->
+<section class="board paper" id="b2"><div class="p">
+  <div class="head"><div><div class="kick">01 — THE MARK</div><div style="height:8px"></div><div class="h2">نشان، از دلِ ساخت</div></div><div class="num">۰۲ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start">
+    <div>
+      <div style="position:relative;background:var(--cream);padding:44px;border-radius:4px">
+        <div style="width:100%"><svg viewBox="-8 -8 64 66" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#A9C1CD" stroke-width=".3" opacity=".8"><line x1="2" y1="-4" x2="2" y2="52"/><line x1="9.5" y1="-4" x2="9.5" y2="52"/><line x1="16.5" y1="-4" x2="16.5" y2="52"/><line x1="18.6" y1="-4" x2="18.6" y2="52"/><line x1="24" y1="-4" x2="24" y2="52"/><line x1="29.4" y1="-4" x2="29.4" y2="52"/><line x1="31.5" y1="-4" x2="31.5" y2="52"/><line x1="38.5" y1="-4" x2="38.5" y2="52"/><line x1="46" y1="-4" x2="46" y2="52"/><line x1="-4" y1="4" x2="52" y2="4"/><line x1="-4" y1="17" x2="52" y2="17"/><line x1="-4" y1="25.6" x2="52" y2="25.6"/><line x1="-4" y1="26" x2="52" y2="26"/><line x1="-4" y1="34.5" x2="52" y2="34.5"/><line x1="-4" y1="44" x2="52" y2="44"/></g>
+    <path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd" opacity=".14"/>
+    <path d="M2 4h44v40H2z" fill="none" stroke="#1A1610" stroke-width=".7"/>
+    <path d="M9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="none" stroke="#1A1610" stroke-width=".7"/>
+    <path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+    <g stroke="#A9640A" stroke-width=".55" fill="none">
+      <path d="M9.5 50h7M9.5 48.4v3.2M16.5 48.4v3.2"/>
+      <path d="M52 17v8.6M50.4 17h3.2M50.4 25.6h3.2"/>
+    </g>
+    <g font-family="Archivo" font-size="2.6" fill="#A9640A" font-weight="700">
+      <text x="13" y="54.4" text-anchor="middle">گ</text>
+      <text x="53.4" y="22">گ</text>
+    </g>
+    <g fill="#1A1610" font-family="Archivo" font-size="2.4" opacity=".5" font-weight="700">
+      <text x="2" y="-2">۲</text><text x="44" y="-2">۴۶</text><text x="-6.4" y="5.4">۴</text><text x="-6.4" y="45.4">۴۴</text>
+    </g>
+  </svg></div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="xs">هر سه جزء روی شبکه‌ای از هشت‌ها ساخته شده‌اند؛ ضخامت پایه‌ها، دهانهٔ میانی و ارتفاع گوه، همه مضربی از یک واحد مشترک‌اند.</div>
+    </div>
+    <div>
+      <div class="bd" style="opacity:.85">نشان مهار یک حرفِ چاپی نیست؛ یک برش است. یک ورقِ قالب را در نظر بگیرید که از پایین، ردیف پایه‌های نگهدارنده از آن عبور کرده‌اند. آنچه باقی می‌ماند، هم یک «M» است، هم نمایِ یک سازهٔ در حال ساخت.</div>
+      <div style="height:30px"></div>
+      <ol class="st">
+        <li><div><div class="h3">ورق قالب</div><div class="sm">مربعِ توپر = سطحی که بتن به آن تکیه می‌دهد. لبه‌های تیز، بدون گردی، بدون سایه: ماده، نه لوکس.</div></div></li>
+        <li><div><div class="h3">پایه‌ها و دهانه</div><div class="sm">شکافِ «M» از کف باز می‌شود؛ پایه‌ها روی زمین ایستاده‌اند و فضایی که میان آن‌ها باز می‌ماند، همان دهانهٔ ساختمان است.</div></div></li>
+        <li><div><div class="h3">گوهٔ کهربایی</div><div class="sm">مثلثِ رو‌به‌پایین در تاجِ نشان، قفل و بارِ عمودی است؛ تنها جزء رنگی و تنها نقطهٔ مجاز برای رنگ اصلی برند.</div></div></li>
+      </ol>
+      <div style="height:26px"></div>
+      <div style="display:flex;gap:26px;align-items:center;background:var(--ink);padding:20px 24px;border-radius:4px">
+        <div style="width:56px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+        <div class="sm" style="color:var(--paper);opacity:.85">وقتی نشان را کنار می‌گذارید، باقی‌مانده یک «M» است؛ وقتی آن را در بزرگ‌ترین اندازه می‌بینید، یک سازه است. این دوخوانی، هستهٔ هویت مهار است.</div>
+      </div>
+    </div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 02 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۳ · تنوع‌ها ═══════════════ -->
+<section class="board cream" id="b3"><div class="p">
+  <div class="head"><div><div class="kick">02 — VARIATIONS</div><div style="height:8px"></div><div class="h2">نسخه‌های نشان</div></div><div class="num">۰۳ / ۱۰</div></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card"><div class="art" style="background:#fff;height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="height:14px"></div><div class="h3">اصلی</div><div class="sm">روی زمینهٔ روشن و کاغذی. پیش‌فرض همهٔ کاربردها.</div></div>
+    <div class="card"><div class="art" style="background:var(--ink);height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="height:14px"></div><div class="h3">معکوس</div><div class="sm">روی زمینهٔ جوهری. اپ، هدر تیره و تابلوی سایت.</div></div>
+    <div class="card"><div class="art amberbg" style="height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="currentColor"/>
+</svg></div><div style="height:14px"></div><div class="h3">تک‌رنگ روی کهربایی</div><div class="sm">تنها نسخهٔ مجاز روی رنگ اصلی؛ گوه در رنگ جوهر کشیده می‌شود.</div></div>
+    <div class="card"><div class="art" style="background:#fff;height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="currentColor"/>
+</svg></div><div style="height:14px"></div><div class="h3">تک‌رنگ جوهری</div><div class="sm">مهر، حکاکی، برش لیزری، فاکتور و چاپ یک‌رنگ.</div></div>
+    <div class="card"><div class="art" style="background:var(--steel);height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFF9ED"/>
+</svg></div><div style="height:14px"></div><div class="h3">تک‌رنگ روشن</div><div class="sm">روی فلز، برچسب کالا و پوشش ایمنی.</div></div>
+    <div class="card"><div class="art" style="background:#8d8a82;height:210px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect width="512" height="512" rx="112.64" fill="#1A1610"/>
+<g transform="scale(10.66667)">
+<path d="M9.5 48V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v22z" fill="#FFF9ED"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</g>
+</svg></div><div style="height:14px"></div><div class="h3">آیکون اپ</div><div style="height:14px"></div><div class="sm">کاشیِ جوهری با گوشهٔ گرد؛ پایه‌ها تا لبهٔ پایین ادامه می‌یابند.</div></div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 03 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۴ · حریم و اندازه ═══════════════ -->
+<section class="board paper" id="b4"><div class="p">
+  <div class="head"><div><div class="kick">03 — CLEAR SPACE &amp; MINIMUM SIZE</div><div style="height:8px"></div><div class="h2">حریم و حداقل اندازه</div></div><div class="num">۰۴ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:48px">
+    <div>
+      <div class="card" style="background:#fff">
+        <div style="position:relative"><svg viewBox="0 0 120 104" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(36 14)">
+      <rect x="-12" y="-12" width="72" height="72" fill="none" stroke="#A9640A" stroke-width=".8" stroke-dasharray="3 3"/>
+      <path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/>
+      <path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+      <g fill="#A9640A" font-family="Archivo" font-size="4" font-weight="700" text-anchor="middle">
+        <text x="24" y="-15">۲گ</text><text x="24" y="66">۲گ</text>
+        <text x="-17" y="25" transform="rotate(-90 -17 25)">۲گ</text>
+        <text x="65" y="25" transform="rotate(90 65 25)">۲گ</text>
+      </g>
+      <g stroke="#35586B" stroke-width=".5" opacity=".7"><line x1="0" y1="72" x2="16.5" y2="72"/><line x1="0" y1="69" x2="0" y2="75"/><line x1="16.5" y1="69" x2="16.5" y2="75"/></g>
+      <text x="24" y="82" fill="#35586B" font-family="Archivo" font-size="3.6" font-weight="700" text-anchor="middle">گ = ۱/۸ عرضِ کاشی</text>
+    </g>
+  </svg></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="sm">واحدِ سنجش «گ» = پهناى یک پایه در نشان = یک‌هشتمِ عرضِ کاشی. حریم اطراف نشان در همه جهات «۲گ» و در قفل‌نما «۳گ» است. هیچ متن، تصویر یا لبه‌ای نباید داخل این کادر وارد شود.</div>
+    </div>
+    <div style="display:grid;gap:22px;align-content:start">
+      <div class="card"><div class="h3">حداقل اندازه دیجیتال</div><div style="height:14px"></div>
+        <div style="display:flex;align-items:flex-end;gap:30px"><div style="width:48px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="width:32px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="width:24px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+          <div style="display:grid;gap:6px">
+            <div class="sm">نشان: ۲۴ پیکسل</div><div class="sm">قفل‌نمای افقی: ۹۶ پیکسل عرض</div><div class="sm">برچسب اپ: ۱۶ پیکسل (فقط نسخهٔ تک‌رنگ)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="h3">حداقل اندازهٔ چاپی</div><div style="height:12px"></div><div class="bd">نشان تنها: ۸ میلی‌متر · قفل‌نما: ۳۴ میلی‌متر عرض · مهر لاستیکی: ۲۰ میلی‌متر قطر.</div></div>
+      <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="h3" style="color:var(--amber)">در یک نگاه</div><div style="height:10px"></div><div class="sm" style="opacity:.85">هرچه نشان بزرگ‌تر، حریم بیشتر. هرچه کوچک‌تر، تا مرز خوانایی — و نه پایین‌تر. اگر در اندازهٔ هدف «M» را نمی‌بینید، از نسخهٔ تک‌رنگ استفاده کنید.</div></div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+  
+  <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch">
+    <div class="card" style="background:#fff">
+      <div class="kick" style="opacity:.55">هدرِ سایت</div>
+      <div style="height:14px"></div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="outline:1.2px dashed #A9640A;outline-offset:10px;line-height:0"><div style="width:34px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div></div>
+        <div style="font-size:15px;font-weight:900">مهار</div>
+        <div style="flex:1"></div>
+        <div style="display:flex;gap:16px;font-size:11.5px;opacity:.6"><span>بازار</span><span>دسته‌ها</span><span>پیگیری</span><span>چت</span></div>
+        <div style="font-size:11px;border:1px solid rgba(26,22,16,.22);border-radius:999px;padding:5px 12px">ورود</div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="xs">حریم در رابط هم ۲گ است، حتی وقتی نشان ۳۴ پیکسل است. کادرِ نقطه‌چین فقط راهنماست و در خروجی چاپ نمی‌شود.</div>
+    </div>
+    <div class="card" style="background:#1A1610;color:#FFF9ED;border-color:transparent">
+      <div class="kick" style="opacity:.5">سطحِ تیره</div>
+      <div style="height:14px"></div>
+      <div style="display:flex;align-items:center;gap:18px">
+        <div style="outline:1.2px dashed rgba(255,179,71,.75);outline-offset:10px;line-height:0"><div style="width:40px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFF9ED"/>
+</svg></div></div>
+        <div><div style="font-size:13.5px;font-weight:800">قفل‌نمای کاغذی</div><div class="xs" style="opacity:.6">تک‌رنگ، بدون کادرِ جوهری</div></div>
+      </div>
+    </div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 04 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۵ · رنگ ═══════════════ -->
+<section class="board ink" id="b5"><div class="p">
+  <div class="head"><div><div class="kick">04 — COLOUR</div><div style="height:8px"></div><div class="h2">سامانهٔ رنگ</div></div><div class="num">۰۵ / ۱۰</div></div>
+  <div class="kick" style="opacity:.6">PRIMARY — کهربایی</div>
+  <div style="height:16px"></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:14px">
+    <div><div class="swatch" style="background:#FFB347;color:#1A1610"><b dir="ltr">#FFB347</b></div><div style="height:8px"></div><div class="sm">اصلی · گوه، کلیک، برچسب</div></div>
+    <div><div class="swatch" style="background:#FFC76B;color:#1A1610"><b dir="ltr">#FFC76B</b></div><div style="height:8px"></div><div class="sm">دومیه · هاور</div></div>
+    <div><div class="swatch" style="background:#FFD895;color:#1A1610"><b dir="ltr">#FFD895</b></div><div style="height:8px"></div><div class="sm">نرم · پس‌زمینهٔ تکی</div></div>
+    <div><div class="swatch" style="background:#FFE4B3;color:#1A1610"><b dir="ltr">#FFE4B3</b></div><div style="height:8px"></div><div class="sm">روشن · جدول و کارت</div></div>
+    <div><div class="swatch" style="background:#FFF2D9;color:#1A1610"><b dir="ltr">#FFF2D9</b></div><div style="height:8px"></div><div class="sm">کرم · بخش‌ها</div></div>
+    <div><div class="swatch" style="background:#FFF9ED;color:#1A1610"><b dir="ltr">#FFF9ED</b></div><div style="height:8px"></div><div class="sm">کاغذ · پس‌زمینهٔ پایه</div></div>
+  </div>
+  <div style="height:30px"></div>
+  <div class="kick" style="opacity:.6">NEUTRALS &amp; SUPPORT — خنثی و پشتیبان</div>
+  <div style="height:16px"></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
+    <div><div class="swatch" style="background:#1A1610;border:1.5px solid rgba(255,249,237,.25);color:#FFF9ED"><b dir="ltr">#1A1610</b></div><div style="height:8px"></div><div class="sm">جوهر · متن و کاشی نشان</div></div>
+    <div><div class="swatch" style="background:#35586B;color:#FFF9ED"><b dir="ltr">#35586B</b></div><div style="height:8px"></div><div class="sm">فولاد · داده، نقشه، ناوبری</div></div>
+    <div><div class="swatch" style="background:#A9C1CD;color:#1A1610"><b dir="ltr">#A9C1CD</b></div><div style="height:8px"></div><div class="sm">فولاد روشن · خط و حاشیه</div></div>
+    <div><div class="swatch" style="background:#6B5B45;color:#FFF9ED"><b dir="ltr">#6B5B45</b></div><div style="height:8px"></div><div class="sm">خاکستری گرم · متن ثانویه</div></div>
+    <div><div class="swatch" style="background:#A9640A;color:#FFF9ED"><b dir="ltr">#A9640A</b></div><div style="height:8px"></div><div class="sm">کهربایی تیره · لینک روی کاغذ</div></div>
+  </div>
+  <div style="height:26px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card" style="border-color:rgba(255,249,237,.2)"><div class="h3" style="color:var(--amber)">نسبت‌ها</div><div style="height:10px"></div><div class="sm">جوهر روی کاغذ ۱۶٫۲:۱ · جوهر روی کهربایی ۹٫۶:۱ · کهربایی تیره روی کاغذ ۴٫۸:۱. متنِ ریز هرگز روی کهربایی با رنگ روشن نوشته نمی‌شود.</div></div>
+    <div class="card" style="border-color:rgba(255,249,237,.2)"><div class="h3" style="color:var(--amber)">سهم رنگ</div><div style="height:10px"></div><div class="sm">کاغذ و جوهر ۸۰٪ بدنهٔ رابط را می‌سازند، کهربایی ۱۵٪ و فولاد ۵٪. رنگِ اصلی نشانهٔ «اقدام» است، نه تزئین.</div></div>
+  </div>
+  <div style="height:30px"></div>
+  <div class="kick" style="opacity:.6">در رابط — COMBINATIONS</div>
+  <div style="height:14px"></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    <div style="height:104px;background:#FFF9ED;color:#1A1610;padding:14px 16px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-size:11px;opacity:.55">متن عادی</div><div style="font-size:15px;font-weight:800">پایه تنظیمی ۳٫۰ م</div><div style="font-size:11px;color:#A9640A;font-weight:700">جزئیات کالا</div></div>
+    <div style="height:104px;background:#241F19;color:#FFF9ED;border:1px solid rgba(255,249,237,.16);padding:14px 16px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-size:11px;opacity:.55">کارت تیره</div><div style="font-size:15px;font-weight:800">۱٬۲۴۰ موجود</div><div style="background:#FFB347;color:#1A1610;font-size:11px;font-weight:800;padding:4px 8px;border-radius:3px;width:64px;text-align:center">خرید</div></div>
+    <div style="height:104px;background:#FFB347;color:#1A1610;padding:14px 16px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-size:11px;opacity:.65">وضعیت فعال</div><div style="font-size:15px;font-weight:900">تأیید شد</div><div style="font-size:11px;font-weight:700">۱۷ آذر ۱۴۰۵</div></div>
+    <div style="height:104px;background:#35586B;color:#FFF9ED;padding:14px 16px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-size:11px;opacity:.6">داده و نقشه</div><div style="display:flex;align-items:flex-end;gap:5px;height:34px"><i style="width:9px;height:14px;background:#A9C1CD;display:block"></i><i style="width:9px;height:26px;background:#FFB347;display:block"></i><i style="width:9px;height:20px;background:#A9C1CD;display:block"></i><i style="width:9px;height:32px;background:#FFF9ED;display:block"></i></div><div style="font-size:11px;opacity:.7">سهم بازار</div></div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 05 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۶ · تایپوگرافی ═══════════════ -->
+<section class="board paper" id="b6"><div class="p">
+  <div class="head"><div><div class="kick">05 — TYPOGRAPHY</div><div style="height:8px"></div><div class="h2">تایپوگرافی</div></div><div class="num">۰۶ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:44px">
+    <div>
+      <div style="display:flex;align-items:baseline;gap:14px"><div class="h3">پیدا</div><div class="kick">PEYDA — فارسی</div></div>
+      <div style="height:18px"></div>
+      <div style="display:grid;gap:14px">
+        <div style="font-size:56px;font-weight:900;letter-spacing:-.02em;line-height:1">قالب، پایه، ساختمان</div>
+        <div style="font-size:34px;font-weight:800;line-height:1.2">بازار صنعتی تجهیزات</div>
+        <div style="font-size:22px;font-weight:700">تیتر بخش و نام کالا</div>
+        <div style="font-size:15.5px;font-weight:400;line-height:1.85;max-width:520px">متن بدنه با وزن معمولی و ارتفاع خط ۱٫۸۵ خوانا می‌ماند. اعداد در رابط همیشه فارسی‌اند: ۱٬۲۴۰ تیر، ۳۸٫۵ متر، ۹۶٪ موجودی.</div>
+        <div style="font-size:13px;font-weight:300;opacity:.7">زیرنویس، برچسب جدول و توضیح ریز با وزن سبک.</div>
+      </div>
+      <div style="height:22px"></div>
+      <div class="rule"></div>
+      <div style="height:16px"></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:26px;font-weight:700">۰۱۲۳۴۵۶۷۸۹ <span style="opacity:.35">|</span> <span style="font-family:Archivo;font-variation-settings:'wdth' 100,'wght' 700">0123456789</span></div>
+      <div class="xs">اعداد فارسی در تمام متن‌های فارسی؛ اعداد لاتین فقط در کدها، مدل کالا و واحدهای فنی مثل kN و mm.</div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:baseline;gap:14px"><div class="h3">آرکایو</div><div class="kick">ARCHIVO — لاتین</div></div>
+      <div style="height:18px"></div>
+      <div style="font-family:Archivo;font-size:64px;font-variation-settings:'wdth' 125,'wght' 800;letter-spacing:-.01em;line-height:1">MAHAR</div>
+      <div style="height:10px"></div>
+      <div style="font-family:Archivo;font-size:15px;font-variation-settings:'wdth' 125,'wght' 800;letter-spacing:.34em;color:var(--deep)">MAHAR</div>
+      <div style="height:20px"></div>
+      <div class="sm">محورِ عرض (wdth ۶۲٫۵٪ تا ۱۲۵٪) و وزن (۱۰۰ تا ۹۰۰) در یک فایل متغیر. برای ردیفِ لاتینِ زیر نام فارسی، همیشه wdth 125 / wght 800 با فاصلهٔ حروف ۰٫۳۴em.</div>
+      <div style="height:18px"></div>
+      <div class="card" style="background:#fff">
+        <div style="font-family:Archivo;font-size:12px;letter-spacing:.22em;font-variation-settings:'wght' 700;opacity:.5">SCALE</div>
+        <div style="height:12px"></div>
+        <div style="font-family:Archivo;display:grid;gap:7px;font-size:13px;letter-spacing:.12em">
+          <div style="font-variation-settings:'wdth' 125,'wght' 800;font-size:20px">DISPLAY / 800 / 125</div>
+          <div style="font-variation-settings:'wdth' 112,'wght' 700">HEADING / 700 / 112</div>
+          <div style="font-variation-settings:'wdth' 100,'wght' 400">BODY / 400 / 100</div>
+          <div style="font-variation-settings:'wdth' 100,'wght' 500;opacity:.6">CAPTION / 500 / 100</div>
+        </div>
+      </div>
+    </div>
+  <div style="height:24px"></div>
+  <div class="rule"></div>
+  <div style="height:18px"></div>
+  <div style="display:grid;gap:18px;overflow:hidden">
+    <div><div class="kick" style="opacity:.55">پیدا · حروف فارسی</div><div style="height:8px"></div>
+      <div style="font-size:17px;font-weight:500;white-space:nowrap">آ ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی</div>
+    </div>
+    <div><div class="kick" style="opacity:.55">ARCHIVO · لاتین</div><div style="height:8px"></div>
+      <div style="font-family:Archivo;font-size:17px;font-variation-settings:'wdth' 100,'wght' 500;white-space:nowrap">Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz</div>
+    </div>
+  </div>
+  <div style="height:22px"></div>
+  <div style="background:#fff;padding:16px 20px;display:flex;gap:20px;align-items:center">
+    <div style="flex:1;font-size:22px;font-weight:900;white-space:nowrap">قالبِ فلزی، پایهٔ تنظیمی، سه‌پایهٔ داربست.</div>
+    <div style="font-family:Archivo;font-size:11px;letter-spacing:.16em;color:var(--deep);white-space:nowrap">FORMWORK · PROPS · SCAFFOLD</div>
+  </div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 06 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۷ · نشان‌واره‌ها ═══════════════ -->
+<section class="board cream" id="b7"><div class="p">
+  <div class="head"><div><div class="kick">06 — ICONOGRAPHY</div><div style="height:8px"></div><div class="h2">نشان‌واره‌ها</div></div><div class="num">۰۷ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:40px;align-items:start">
+    <div style="display:grid;gap:18px">
+      <div class="card" style="background:#fff"><div class="h3">قوانین ترسیم</div><div style="height:10px"></div>
+        <div class="sm">شبکهٔ ۲۴×۲۴ · قلم ۱٫۵ واحد · گوشهٔ باز ۲ واحد · بدون پرکردن، بدون سایه، بدون گرادیان. فقط دو حالت: خطی (پیش‌فرض) و توپر (برای آیتم فعال).</div>
+      </div>
+      <div class="card" style="background:#fff"><div class="h3">رنگ</div><div style="height:10px"></div><div class="sm">جوهری روی کاغذ؛ کاغذی روی جوهری؛ کهربایی فقط برای وضعیت فعال یا اخطار.</div></div>
+      <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="h3" style="color:var(--amber)">امضای نشان‌واره</div><div style="height:10px"></div><div class="sm">در هر نشان‌واره، یک عنصر با برشِ باز از لبه بیرون می‌زند — همان منطقِ شکافِ نشان.</div></div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px"><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8.7 5v14M13.3 5v14"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">قالب</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 5h12M6 19h12"/><path d="M12 11l-4 8"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">پایه</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M5 9h14M5 15h14"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">سه‌پایه</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 11C10 6 14 3 20 4c-1 6-5 9-9 8z"/><path d="M13 11 4 20"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">کلنگ</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6 3.5v7L12 18l-6-3.5v-7z"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">پیچ‌ومهره</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M4 20h16"/><path d="M9 20v-6h6v6"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">انبار</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">کامیون</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">فاکتور</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">چرخ‌دنده</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l5 5"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">جست‌وجو</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">کاربر</div></div><div class="card" style="background:#fff;padding:16px"><div style="height:56px;display:grid;place-items:center"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v11H9l-5 4z"/><path d="M8 8.5h8M8 11.5h5"/></svg></div><div style="height:10px"></div><div style="font-size:12px;font-weight:700;text-align:center">گفت‌وگو</div></div></div>
+      <div style="height:22px"></div>
+      <div class="rule"></div>
+      <div style="height:16px"></div>
+      <div style="display:flex;align-items:center;gap:28px">
+        <div style="display:flex;align-items:flex-end;gap:22px"><div style="width:48px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div><div style="width:32px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div><div style="width:24px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div><div style="width:16px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div></div>
+        <div class="xs" style="flex:1">مقیاس‌پذیری: ۴۸، ۳۲، ۲۴ و ۱۶ پیکسل. در ۱۶ پیکسل قلم به ۱٫۷۵ واحد افزایش می‌یابد تا خط نازک نشود.</div>
+      </div>
+    </div>
+  </div>
+  <div style="height:26px"></div>
+  <div class="rule"></div>
+  <div style="height:20px"></div>
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start">
+    <div>
+      <div class="kick" style="opacity:.55">دسته‌ها — IN USE</div>
+      <div style="height:14px"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:9px;background:#FFB347;border:1px solid #FFB347;border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8.7 5v14M13.3 5v14"/></svg></div><div style="font-size:12.5px;font-weight:900;color:#1A1610">قالب</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 5h12M6 19h12"/><path d="M12 11l-4 8"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">پایه</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M5 9h14M5 15h14"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">سه‌پایه</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 11C10 6 14 3 20 4c-1 6-5 9-9 8z"/><path d="M13 11 4 20"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">کلنگ</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6 3.5v7L12 18l-6-3.5v-7z"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">پیچ‌ومهره</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M4 20h16"/><path d="M9 20v-6h6v6"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">انبار</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h10v9"/><path d="M13 10h4l3 3v3"/><circle cx="7" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/><path d="M9 17.5h6"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">کامیون</div></div><div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(26,22,16,.16);border-radius:3px;padding:10px 14px"><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div style="font-size:12.5px;font-weight:500;color:#1A1610">فاکتور</div></div></div>
+      <div style="height:14px"></div>
+      <div class="xs">آیتم فعال: کاشیِ کهربایی با قلمِ جوهری. قلم همیشه ۱٫۶ واحد است و گوشه‌ها باز می‌مانند.</div>
+    </div>
+    <div>
+      <div class="kick" style="opacity:.55">ناوبریِ پایین</div>
+      <div style="height:14px"></div>
+      <div style="background:#1A1610;border-radius:10px;padding:16px 10px;display:flex;justify-content:space-around"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:62px"><div style="width:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFB347" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M4 20h16"/><path d="M9 20v-6h6v6"/></svg></div><div style="font-size:10.5px;color:#FFB347;opacity:1;font-weight:800">انبار</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:62px"><div style="width:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div style="font-size:10.5px;color:#FFF9ED;opacity:0.6;font-weight:500">فاکتور</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:62px"><div style="width:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l5 5"/></svg></div><div style="font-size:10.5px;color:#FFF9ED;opacity:0.6;font-weight:500">جست‌وجو</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:62px"><div style="width:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v11H9l-5 4z"/><path d="M8 8.5h8M8 11.5h5"/></svg></div><div style="font-size:10.5px;color:#FFF9ED;opacity:0.6;font-weight:500">گفت‌وگو</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:62px"><div style="width:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"/></svg></div><div style="font-size:10.5px;color:#FFF9ED;opacity:0.6;font-weight:500">کاربر</div></div></div>
+      <div style="height:14px"></div>
+      <div class="xs">در ناوبریِ پایین فقط یک آیتم فعال است؛ بقیه کاغذی با ۶۰٪ opacity.</div>
+    </div>
+  </div>
+  <div style="height:26px"></div>
+  <div style="display:grid;grid-template-columns:210px 1fr;gap:24px;align-items:center">
+    <div class="card" style="background:#fff;display:flex;align-items:center;gap:16px">
+      <svg viewBox="-1 -1 26 26" style="height:92px;width:92px;flex:none" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#A9C1CD" stroke-width=".18"><line x1="0" y1="0" x2="0" y2="24"/><line x1="0" y1="0" x2="24" y2="0"/><line x1="4" y1="0" x2="4" y2="24"/><line x1="0" y1="4" x2="24" y2="4"/><line x1="8" y1="0" x2="8" y2="24"/><line x1="0" y1="8" x2="24" y2="8"/><line x1="12" y1="0" x2="12" y2="24"/><line x1="0" y1="12" x2="24" y2="12"/><line x1="16" y1="0" x2="16" y2="24"/><line x1="0" y1="16" x2="24" y2="16"/><line x1="20" y1="0" x2="20" y2="24"/><line x1="0" y1="20" x2="24" y2="20"/><line x1="24" y1="0" x2="24" y2="24"/><line x1="0" y1="24" x2="24" y2="24"/></g>
+    <rect x="0" y="0" width="24" height="24" fill="none" stroke="#A9640A" stroke-width=".3" stroke-dasharray="1.2 1"/>
+    <g fill="none" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 5h12M6 19h12"/><path d="M12 11l-4 8"/></g>
+  </svg>
+      <div><div class="h3" style="font-size:15px">آناتومی</div><div style="height:6px"></div><div class="xs">شبکهٔ ۲۴×۲۴<br />قلم ۱٫۵<br />گوشهٔ باز ۲</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px"><div style="background:#fff;border:1px solid rgba(26,22,16,.14);border-radius:3px;padding:14px;display:flex;gap:12px;align-items:center"><div style="width:24px;flex:none"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1A1610" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6 3.5v7L12 18l-6-3.5v-7z"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg></div><div><div style="font-size:12.5px;font-weight:800;color:#1A1610">پیش‌فرض</div><div class="xs" style="color:#1A1610;opacity:.6">جوهری روی کاغذ</div></div></div><div style="background:#1A1610;border:1px solid transparent;border-radius:3px;padding:14px;display:flex;gap:12px;align-items:center"><div style="width:24px;flex:none"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFB347" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6 3.5v7L12 18l-6-3.5v-7z"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg></div><div><div style="font-size:12.5px;font-weight:800;color:#FFF9ED">فعال</div><div class="xs" style="color:#FFF9ED;opacity:.6">کهربایی با قلمِ جوهری</div></div></div><div style="background:#fff;border:1px solid rgba(26,22,16,.14);border-radius:3px;padding:14px;display:flex;gap:12px;align-items:center"><div style="width:24px;flex:none"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#A9640A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6 3.5v7L12 18l-6-3.5v-7z"/><path d="M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></svg></div><div><div style="font-size:12.5px;font-weight:800;color:#A9640A">اخطار</div><div class="xs" style="color:#A9640A;opacity:.6">کهربایی تیره، همان قلم</div></div></div></div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 07 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۸ · درست و نادرست ═══════════════ -->
+<section class="board paper" id="b8"><div class="p">
+  <div class="head"><div><div class="kick">07 — DO / DON'T</div><div style="height:8px"></div><div class="h2">درست استفاده کنیم</div></div><div class="num">۰۸ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px"><div class="card" style="padding:16px"><div style="height:132px"><div style="background:#f3efe6;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><div style="transform:scaleX(1.55)"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#b3261e;font-weight:900;font-size:15px;line-height:1">✕</span><div><div style="font-size:13.5px;font-weight:800">از نسبت خارج نکنید</div><div class="xs" style="opacity:.7">نشان را نکشید، نچلانید و از مربعِ اصلی خارج نکنید.</div></div></div></div><div class="card" style="padding:16px"><div style="height:132px"><div style="background:#fff;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#35586B" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#2f8f5b"/></svg></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#b3261e;font-weight:900;font-size:15px;line-height:1">✕</span><div><div style="font-size:13.5px;font-weight:800">گوه را رنگی نکنید</div><div class="xs" style="opacity:.7">گوه فقط کهربایی است؛ رنگِ دوم در نشان مجاز نیست.</div></div></div></div><div class="card" style="padding:16px"><div style="height:132px"><div style="position:relative;height:132px;width:100%;overflow:hidden"><img src="./img/site.jpg" style="width:100%;height:100%;object-fit:cover;display:block" /><div style="position:absolute;inset:0;display:grid;place-items:center;opacity:.8"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#b3261e;font-weight:900;font-size:15px;line-height:1">✕</span><div><div style="font-size:13.5px;font-weight:800">بی‌کادر روی تصویر</div><div class="xs" style="opacity:.7">روی تصویرِ شلوغ، نشان را بدون کادر نگذارید.</div></div></div></div><div class="card" style="padding:16px"><div style="height:132px"><div style="background:#FFB347;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFF9ED"/></svg></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#b3261e;font-weight:900;font-size:15px;line-height:1">✕</span><div><div style="font-size:13.5px;font-weight:800">کنتراست کم</div><div class="xs" style="opacity:.7">روی کهربایی، نشان را کاغذی نکشید.</div></div></div></div></div>
+  <div style="height:22px"></div>
+  <div class="kick" style="opacity:.55">درست — DO</div>
+  <div style="height:12px"></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px"><div class="card" style="padding:16px;border-color:#FFB347"><div style="height:132px"><div style="background:#1A1610;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#A9640A;font-weight:900;font-size:15px;line-height:1">✓</span><div><div style="font-size:13.5px;font-weight:800">جای درست</div><div class="xs" style="opacity:.7">کاشیِ جوهری، شکافِ باز از کف، گوهٔ کهربایی.</div></div></div></div><div class="card" style="padding:16px;border-color:#FFB347"><div style="height:132px"><div style="background:#f3efe6;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 48 48" style="height:96px;width:96px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#1A1610"/></svg></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#A9640A;font-weight:900;font-size:15px;line-height:1">✓</span><div><div style="font-size:13.5px;font-weight:800">تک‌رنگ</div><div class="xs" style="opacity:.7">وقتی رنگ در کار نیست، گوه هم جوهری است.</div></div></div></div><div class="card" style="padding:16px;border-color:#FFB347"><div style="height:132px"><div style="background:#f3efe6;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><div style="outline:1.2px dashed #A9640A;outline-offset:9px;line-height:0"><svg viewBox="0 0 48 48" style="height:74px;width:74px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#A9640A;font-weight:900;font-size:15px;line-height:1">✓</span><div><div style="font-size:13.5px;font-weight:800">حریم</div><div class="xs" style="opacity:.7">هیچ عنصری وارد کادرِ حریم نشود.</div></div></div></div><div class="card" style="padding:16px;border-color:#FFB347"><div style="height:132px"><div style="background:#f3efe6;height:132px;width:100%;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 48 48" style="height:30px;width:30px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#1A1610" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div></div><div style="height:14px"></div><div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#A9640A;font-weight:900;font-size:15px;line-height:1">✓</span><div><div style="font-size:13.5px;font-weight:800">کوچک</div><div class="xs" style="opacity:.7">در اندازهٔ ریز، همان نشان — بدون ساده‌سازی.</div></div></div></div></div>
+  <div style="height:26px"></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+    <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="h3" style="color:var(--amber)">قاعدهٔ اول</div><div style="height:8px"></div><div class="sm">نشان همیشه روی یک سطحِ تخت است؛ سایه، بتابی، فلزی یا شیشه‌ای نمی‌شود.</div></div>
+    <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="h3" style="color:var(--amber)">قاعدهٔ دوم</div><div style="height:8px"></div><div class="sm">اگر نشان و قفل‌نما با هم جا نمی‌شوند، نشان تنها می‌ماند — نام را کنارش نمی‌چسبانیم.</div></div>
+    <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="h3" style="color:var(--amber)">قاعدهٔ سوم</div><div style="height:8px"></div><div class="sm">در اندازهٔ ریز، تک‌رنگ. جزئیاتِ گوه را در ۱۶ پیکسل می‌بازیم، نه شکلِ M را.</div></div>
+  </div>
+  <div style="height:26px"></div>
+  <div style="background:var(--ink);border-radius:3px;padding:26px 30px;display:flex;align-items:center;gap:28px">
+    <div style="width:76px"><svg viewBox="0 0 48 48" style="height:76px;width:76px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div>
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:900;color:var(--paper);line-height:1.7">اگر فقط یک قاعده یادتان بماند: نشان را نکشید، رنگش نکنید، و روی شلوغیِ تصویر تنها رهایش نکنید.</div>
+      <div style="height:8px"></div>
+      <div class="xs" style="opacity:.6">جای درست، تک‌رنگ، حریم، و اندازهٔ ریز — همین چهار مورد، ۹۰٪ استفاده‌ها را پوشش می‌دهد.</div>
+    </div>
+    <div style="font-family:Archivo;font-size:11px;letter-spacing:.24em;color:var(--amber);white-space:nowrap">MAHAR · BRAND RULES</div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 08 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۹ · کاربردها ═══════════════ -->
+<section class="board ink" id="b9"><div class="p">
+  <div class="head"><div><div class="kick">08 — APPLICATIONS</div><div style="height:8px"></div><div class="h2">کاربردها</div></div><div class="num">۰۹ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:22px;align-items:start">
+    <div style="display:grid;gap:22px">
+      <div>
+  <div style="display:grid;gap:12px">
+    <div style="background:#1A1610;color:#FFF9ED;border-radius:4px;height:172px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 30px rgba(0,0,0,.35)">
+      <div style="width:112px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123.66 48" width="123.66" height="48">
+<g fill="#FFF9ED">
+<g transform="translate(75.66 0)">  <path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+  <path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></g>
+<g transform="translate(8.92468 5) scale(0.0309)"><path d="M43,971L0,838L163,782Q196,771 216,743.5Q236,716 236,681L236,311L380,311L380,666Q380,709 367,748.5Q354,788 330.5,821Q307,854 274,879Q241,904 201,917L43,971ZM689,693Q689,707 675,707L655,707Q615,707 579,691.5Q543,676 517,650Q491,624 475.5,588Q460,552 460,512L460,0L605,0L605,509Q605,521 613,529Q621,537 633,537L675,537Q681,537 685,541.5Q689,546 689,552L689,693ZM708,537L708,454Q708,417 722.5,384Q737,351 761.5,326.5Q786,302 819,288Q852,274 889,274L921,274Q953,274 981.5,284.5Q1010,295 1033,314Q1056,333 1072,359Q1088,385 1094,416L1110,491Q1119,533 1108.5,571.5Q1098,610 1073,640Q1048,670 1011.5,687.5Q975,705 933,705L929,705Q885,705 849,692L849,703Q849,711 854.5,718Q860,725 867,727L992,772L1112,631Q1149,587 1192,562Q1235,537 1292,537L1307,537Q1312,537 1316.5,541Q1321,545 1321,551L1321,692Q1321,698 1317,702.5Q1313,707 1307,707L1275,707Q1257,707 1239.5,715.5Q1222,724 1210,741Q1203,750 1188.5,768.5Q1174,787 1156,810Q1138,833 1119,857Q1100,881 1085,899.5Q1070,918 1061.5,928.5Q1053,939 1056,935L787,845Q770,839 755.5,824Q741,809 731,789Q721,769 715.5,747Q710,725 710,707L675,707Q669,707 664.5,702.5Q660,698 660,692L660,551Q660,545 664.5,541Q669,537 675,537L708,537ZM852,456L852,536L958,536Q964,536 967.5,531.5Q971,527 970,521L958,456Q954,440 939,440L868,440Q862,440 857,444.5Q852,449 852,456ZM1527,537L1660,537L1660,447Q1659,440 1654.5,434.5Q1650,429 1642,429L1549,429Q1542,429 1537.5,433.5Q1533,438 1531,443L1516,524Q1514,529 1517.5,533Q1521,537 1527,537ZM1371,510L1391,406Q1397,375 1412.5,348.5Q1428,322 1451.5,303Q1475,284 1504,273.5Q1533,263 1564,263L1620,263Q1658,263 1691.5,277.5Q1725,292 1750,317Q1775,342 1789.5,376Q1804,410 1804,448L1804,559Q1804,588 1792,615Q1780,642 1759.5,662.5Q1739,683 1712.5,695Q1686,707 1656,707L1546,707Q1518,707 1490.5,697Q1463,687 1438,655Q1414,684 1386,695.5Q1358,707 1327,707L1307,707Q1302,707 1297.5,703Q1293,699 1293,693L1293,550Q1293,537 1307,537L1337,537Q1350,537 1358.5,529.5Q1367,522 1371,510Z" fill="#FFF9ED"/></g>
+<g transform="translate(0 39) scale(0.01047)"><path d="M0,687.54L0,0L318.61,0L436.48,298.11Q444.02,316.82 453.62,344.78Q463.22,372.74 473,402.06Q482.78,431.39 490.06,454.13L497.06,454.13Q503.89,433.3 513.45,405.48Q523,377.65 533.1,348.92Q543.2,320.19 551.2,299.02L669.07,0L978.87,0L978.87,687.54L775.24,687.54L775.24,332.75Q775.24,311.41 775.74,285.52Q776.24,259.62 777.24,234.51Q778.24,209.39 778.7,191.13L770.7,191.13Q764.61,210.47 755.79,236.64Q746.98,262.8 738.16,288.42Q729.35,314.04 721.8,332.75L577.74,687.54L391.15,687.54L246.63,332.75Q236.54,306.23 226.96,279.3Q217.37,252.36 210.05,229.06Q202.74,205.76 197.74,191.13L189.74,191.13Q190.74,205.3 191.24,228.6Q191.74,251.91 192.24,278.84Q192.74,305.78 192.74,332.75L192.74,687.54L0,687.54ZM1418.8,687.54L1756.83,0L1983.17,0L2321.19,687.54L2100.94,687.54L2048.98,577.37L1680.02,577.37L1628.61,687.54L1418.8,687.54ZM1748.17,428.28L1980.83,428.28L1918.22,288.54Q1914.3,279.17 1907.25,262.02Q1900.2,244.86 1892.6,225.35Q1885,205.84 1878.59,189.07Q1872.17,172.3 1869,164.23L1861.54,164.23Q1854.17,182.6 1844.58,206.43Q1834.98,230.26 1826.11,252.63Q1817.24,275 1810.78,289L1748.17,428.28ZM2761,687.54L2761,0L2964.63,0L2964.63,255.87L3377.28,255.87L3377.28,0L3580.91,0L3580.91,687.54L3377.28,687.54L3377.28,419.76L2964.63,419.76L2964.63,687.54L2761,687.54ZM4020.8,687.54L4358.83,0L4585.17,0L4923.19,687.54L4702.94,687.54L4650.98,577.37L4282.02,577.37L4230.61,687.54L4020.8,687.54ZM4350.17,428.28L4582.83,428.28L4520.22,288.54Q4516.3,279.17 4509.25,262.02Q4502.2,244.86 4494.6,225.35Q4487,205.84 4480.59,189.07Q4474.17,172.3 4471,164.23L4463.54,164.23Q4456.17,182.6 4446.58,206.43Q4436.98,230.26 4428.11,252.63Q4419.24,275 4412.78,289L4350.17,428.28ZM5363,687.54L5363,0L5935.26,0Q6010.43,0 6059.65,30.86Q6108.87,61.71 6133.5,112.12Q6158.13,162.52 6158.13,222.06Q6158.13,287.41 6127.17,340.91Q6096.22,394.41 6034.02,425.5L6174.59,687.54L5944.89,687.54L5830.85,458.84L5566.63,458.84L5566.63,687.54L5363,687.54ZM5566.63,308.39L5868.8,308.39Q5905.48,308.39 5927.45,286.32Q5949.41,264.26 5949.41,227.78Q5949.41,203.13 5939.5,185.89Q5929.59,168.65 5911.66,159.78Q5893.74,150.91 5868.8,150.91L5566.63,150.91L5566.63,308.39Z" fill="#A9C1CD"/></g>
+</g>
+</svg></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div style="font-size:15px;font-weight:700">آرمان زینی‌نژاد</div><div style="font-size:11.5px;opacity:.6">مدیر عملیات و تأمین</div></div>
+        <div style="font-family:Archivo;font-size:10px;letter-spacing:.16em;opacity:.55;text-align:left;line-height:1.9">mahar.app<br />021 88 000 111</div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:4px;height:172px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="width:44px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+        <div style="font-family:Archivo;font-size:9.5px;letter-spacing:.3em;color:#A9640A;font-variation-settings:'wdth' 125,'wght' 800">MAHAR</div>
+      </div>
+      <div style="font-size:12px;line-height:1.9;color:#1A1610;opacity:.75">بازار صنعتی قالب، پایه و تجهیزات ساختمانی<br />شناسهٔ یکتای کالا · قیمت لحظه‌ای · بارگیری مستقیم</div>
+      <div style="height:5px;background:linear-gradient(90deg,#FFB347 0 34%,#1A1610 34% 100%);border-radius:2px"></div>
+    </div>
+  </div></div>
+      <div class="card" style="background:rgba(255,249,237,.06);border-color:rgba(255,249,237,.18)">
+        <div class="kick" style="opacity:.5">PANEL TAG — برچسب کالا</div>
+        <div style="height:14px"></div>
+        
+  <div style="background:#FFF9ED;color:#1A1610;border-radius:3px;padding:14px 16px;display:grid;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="width:22px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+      <div style="font-family:Archivo;font-size:8.5px;letter-spacing:.22em;color:#A9640A;font-variation-settings:'wdth' 125,'wght' 800">MAHAR</div>
+    </div>
+    <div style="font-size:13px;font-weight:800">پایه تنظیمی ۳٫۰ متر</div>
+    <div style="font-family:Archivo;font-size:9.5px;letter-spacing:.1em;opacity:.6">SKU · MHR-PROP-3000</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div style="flex:1;height:4px;background:#FFB347;border-radius:2px"></div>
+      <div style="font-size:10px;font-weight:700">موجود: ۱٬۲۴۰</div>
+    </div>
+    <div style="font-family:Archivo;font-size:8px;letter-spacing:.12em;opacity:.45">MADE IN IR · LOAD 25 kN</div>
+  </div>
+      </div>
+    </div>
+    <div style="display:grid;gap:22px">
+      <div style="background:#fff;padding:26px;border-radius:3px">
+  <div style="color:#1A1610">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="width:120px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123.66 48" width="123.66" height="48">
+<g fill="#1A1610">
+<g transform="translate(75.66 0)">  <path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></g>
+<g transform="translate(8.92468 5) scale(0.0309)"><path d="M43,971L0,838L163,782Q196,771 216,743.5Q236,716 236,681L236,311L380,311L380,666Q380,709 367,748.5Q354,788 330.5,821Q307,854 274,879Q241,904 201,917L43,971ZM689,693Q689,707 675,707L655,707Q615,707 579,691.5Q543,676 517,650Q491,624 475.5,588Q460,552 460,512L460,0L605,0L605,509Q605,521 613,529Q621,537 633,537L675,537Q681,537 685,541.5Q689,546 689,552L689,693ZM708,537L708,454Q708,417 722.5,384Q737,351 761.5,326.5Q786,302 819,288Q852,274 889,274L921,274Q953,274 981.5,284.5Q1010,295 1033,314Q1056,333 1072,359Q1088,385 1094,416L1110,491Q1119,533 1108.5,571.5Q1098,610 1073,640Q1048,670 1011.5,687.5Q975,705 933,705L929,705Q885,705 849,692L849,703Q849,711 854.5,718Q860,725 867,727L992,772L1112,631Q1149,587 1192,562Q1235,537 1292,537L1307,537Q1312,537 1316.5,541Q1321,545 1321,551L1321,692Q1321,698 1317,702.5Q1313,707 1307,707L1275,707Q1257,707 1239.5,715.5Q1222,724 1210,741Q1203,750 1188.5,768.5Q1174,787 1156,810Q1138,833 1119,857Q1100,881 1085,899.5Q1070,918 1061.5,928.5Q1053,939 1056,935L787,845Q770,839 755.5,824Q741,809 731,789Q721,769 715.5,747Q710,725 710,707L675,707Q669,707 664.5,702.5Q660,698 660,692L660,551Q660,545 664.5,541Q669,537 675,537L708,537ZM852,456L852,536L958,536Q964,536 967.5,531.5Q971,527 970,521L958,456Q954,440 939,440L868,440Q862,440 857,444.5Q852,449 852,456ZM1527,537L1660,537L1660,447Q1659,440 1654.5,434.5Q1650,429 1642,429L1549,429Q1542,429 1537.5,433.5Q1533,438 1531,443L1516,524Q1514,529 1517.5,533Q1521,537 1527,537ZM1371,510L1391,406Q1397,375 1412.5,348.5Q1428,322 1451.5,303Q1475,284 1504,273.5Q1533,263 1564,263L1620,263Q1658,263 1691.5,277.5Q1725,292 1750,317Q1775,342 1789.5,376Q1804,410 1804,448L1804,559Q1804,588 1792,615Q1780,642 1759.5,662.5Q1739,683 1712.5,695Q1686,707 1656,707L1546,707Q1518,707 1490.5,697Q1463,687 1438,655Q1414,684 1386,695.5Q1358,707 1327,707L1307,707Q1302,707 1297.5,703Q1293,699 1293,693L1293,550Q1293,537 1307,537L1337,537Q1350,537 1358.5,529.5Q1367,522 1371,510Z" fill="currentColor"/></g>
+<g transform="translate(0 39) scale(0.01047)"><path d="M0,687.54L0,0L318.61,0L436.48,298.11Q444.02,316.82 453.62,344.78Q463.22,372.74 473,402.06Q482.78,431.39 490.06,454.13L497.06,454.13Q503.89,433.3 513.45,405.48Q523,377.65 533.1,348.92Q543.2,320.19 551.2,299.02L669.07,0L978.87,0L978.87,687.54L775.24,687.54L775.24,332.75Q775.24,311.41 775.74,285.52Q776.24,259.62 777.24,234.51Q778.24,209.39 778.7,191.13L770.7,191.13Q764.61,210.47 755.79,236.64Q746.98,262.8 738.16,288.42Q729.35,314.04 721.8,332.75L577.74,687.54L391.15,687.54L246.63,332.75Q236.54,306.23 226.96,279.3Q217.37,252.36 210.05,229.06Q202.74,205.76 197.74,191.13L189.74,191.13Q190.74,205.3 191.24,228.6Q191.74,251.91 192.24,278.84Q192.74,305.78 192.74,332.75L192.74,687.54L0,687.54ZM1418.8,687.54L1756.83,0L1983.17,0L2321.19,687.54L2100.94,687.54L2048.98,577.37L1680.02,577.37L1628.61,687.54L1418.8,687.54ZM1748.17,428.28L1980.83,428.28L1918.22,288.54Q1914.3,279.17 1907.25,262.02Q1900.2,244.86 1892.6,225.35Q1885,205.84 1878.59,189.07Q1872.17,172.3 1869,164.23L1861.54,164.23Q1854.17,182.6 1844.58,206.43Q1834.98,230.26 1826.11,252.63Q1817.24,275 1810.78,289L1748.17,428.28ZM2761,687.54L2761,0L2964.63,0L2964.63,255.87L3377.28,255.87L3377.28,0L3580.91,0L3580.91,687.54L3377.28,687.54L3377.28,419.76L2964.63,419.76L2964.63,687.54L2761,687.54ZM4020.8,687.54L4358.83,0L4585.17,0L4923.19,687.54L4702.94,687.54L4650.98,577.37L4282.02,577.37L4230.61,687.54L4020.8,687.54ZM4350.17,428.28L4582.83,428.28L4520.22,288.54Q4516.3,279.17 4509.25,262.02Q4502.2,244.86 4494.6,225.35Q4487,205.84 4480.59,189.07Q4474.17,172.3 4471,164.23L4463.54,164.23Q4456.17,182.6 4446.58,206.43Q4436.98,230.26 4428.11,252.63Q4419.24,275 4412.78,289L4350.17,428.28ZM5363,687.54L5363,0L5935.26,0Q6010.43,0 6059.65,30.86Q6108.87,61.71 6133.5,112.12Q6158.13,162.52 6158.13,222.06Q6158.13,287.41 6127.17,340.91Q6096.22,394.41 6034.02,425.5L6174.59,687.54L5944.89,687.54L5830.85,458.84L5566.63,458.84L5566.63,687.54L5363,687.54ZM5566.63,308.39L5868.8,308.39Q5905.48,308.39 5927.45,286.32Q5949.41,264.26 5949.41,227.78Q5949.41,203.13 5939.5,185.89Q5929.59,168.65 5911.66,159.78Q5893.74,150.91 5868.8,150.91L5566.63,150.91L5566.63,308.39Z" fill="#A9640A"/></g>
+</g>
+</svg></div>
+      <div style="font-size:9.5px;text-align:left;line-height:2;opacity:.55">تهران · ایران<br />شناسهٔ ملی ۰۰۱۱ ۲۲۳۳ ۴۴</div>
+    </div>
+    <div style="height:16px"></div><div style="height:1.5px;background:#1A1610;opacity:.15"></div>
+    <div style="height:16px"></div>
+    <div style="font-size:12px;font-weight:700">فاکتور فروش — شنبه ۱۷ آذر ۱۴۰۵</div>
+    <div style="height:10px"></div>
+    <table style="width:100%;font-size:10.5px;border-collapse:collapse">
+      <tr style="border-bottom:1px solid rgba(26,22,16,.1)"><td style="padding:6px 0">تیرچه فلزی ۱٫۲ م</td><td style="padding:6px 0;opacity:.6">۸۴</td><td style="padding:6px 0;text-align:left;font-family:Archivo">۱٬۹۲۰٬۰۰۰</td></tr><tr style="border-bottom:1px solid rgba(26,22,16,.1)"><td style="padding:6px 0">پایه تنظیمی ۳ م</td><td style="padding:6px 0;opacity:.6">۱۲۰</td><td style="padding:6px 0;text-align:left;font-family:Archivo">۲٬۶۴۰٬۰۰۰</td></tr><tr style="border-bottom:1px solid rgba(26,22,16,.1)"><td style="padding:6px 0">ورق قالب ترکی ۱×۲</td><td style="padding:6px 0;opacity:.6">۴۵</td><td style="padding:6px 0;text-align:left;font-family:Archivo">۱٬۳۵۰٬۰۰۰</td></tr>
+    </table>
+    <div style="height:14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:9.5px;opacity:.5">مهر دیجیتال مهار — قابل استعلام</div>
+      <div style="width:26px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+    </div>
+  </div></div>
+      <div class="card" style="background:rgba(255,249,237,.06);border-color:rgba(255,249,237,.18)">
+        <div class="kick" style="opacity:.5">VENDOR BADGE — نشان تأمین‌کننده</div>
+        <div style="height:14px"></div>
+        
+  <div style="display:grid;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px;background:#FFF9ED;color:#1A1610;border-radius:3px;padding:12px 14px">
+      <div style="width:30px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:800">فولاد پارس قالب</div><div style="font-size:10px;opacity:.6">تأمین‌کنندهٔ معتبر · ۴ سال</div></div>
+      <div style="background:#FFB347;color:#1A1610;font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px">تأیید شده</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;border:1.4px solid rgba(255,249,237,.25);border-radius:3px;padding:12px 14px">
+      <div style="width:30px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFF9ED"/>
+</svg></div>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:800">کارگاه برش آرمان</div><div style="font-size:10px;opacity:.55">در انتظار بررسی</div></div>
+      <div style="border:1.2px solid rgba(255,179,71,.5);color:#FFB347;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px">در انتظار</div>
+    </div>
+  </div>
+      </div>
+    </div>
+    <div style="display:grid;gap:22px">
+      <div style="background:var(--steel);padding:22px;border-radius:3px">
+  <div style="background:#1A1610;border-radius:14px;padding:14px;color:#FFF9ED;width:100%">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="width:26px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFF9ED"/>
+</svg></div>
+      <div style="font-size:11px;opacity:.6">جست‌وجوی کالا</div>
+      <div style="width:18px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l5 5"/></svg></div>
+    </div>
+    <div style="height:12px"></div>
+    <div style="background:rgba(255,249,237,.07);border-radius:8px;padding:11px 12px;display:flex;gap:10px;align-items:center">
+      <div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFB347" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 5h12M6 19h12"/><path d="M12 11l-4 8"/></svg></div>
+      <div style="flex:1"><div style="font-size:11.5px;font-weight:700">پایه تنظیمی ۳٫۰ م</div><div style="font-size:9.5px;opacity:.55">۲٬۶۴۰٬۰۰۰ تومان</div></div>
+      <div style="background:#FFB347;color:#1A1610;border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800">افزودن</div>
+    </div>
+    <div style="height:8px"></div>
+    <div style="background:rgba(255,249,237,.07);border-radius:8px;padding:11px 12px;display:flex;gap:10px;align-items:center">
+      <div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8.7 5v14M13.3 5v14"/></svg></div>
+      <div style="flex:1"><div style="font-size:11.5px;font-weight:700">ورق قالب ترکی ۱×۲</div><div style="font-size:9.5px;opacity:.55">۱٬۳۵۰٬۰۰۰ تومان</div></div>
+      <div style="border:1.2px solid rgba(255,249,237,.3);color:#FFF9ED;border-radius:6px;padding:4px 9px;font-size:10px">مقایسه</div>
+    </div>
+    <div style="height:12px"></div>
+    <div style="display:flex;justify-content:space-around;opacity:.7">
+      <div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFB347" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M4 20h16"/></svg></div><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><div style="width:20px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFF9ED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"/></svg></div>
+    </div>
+  </div></div>
+      <div class="card" style="background:rgba(255,249,237,.06);border-color:rgba(255,249,237,.18)">
+        <div class="kick" style="opacity:.5">FAVICON &amp; SPLASH</div>
+        <div style="height:14px"></div>
+        <div style="display:flex;align-items:center;gap:18px"><div style="width:64px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="width:32px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="width:24px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div><div style="width:16px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/>
+</svg></div></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="kick" style="opacity:.5">SITE BOARD &amp; LIVERY — تابلوی کارگاه و بدنهٔ ناوگان</div>
+  <div style="height:12px"></div>
+  <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:stretch">
+    <div style="background:#1A1610;border:2px solid rgba(255,179,71,.5);border-radius:3px;padding:16px 22px;display:flex;align-items:center;gap:22px">
+      <div style="width:68px"><svg viewBox="0 0 48 48" style="height:68px;width:68px"><path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="#FFF9ED" fill-rule="evenodd"/><path d="M18.6 17h10.8L24 25.6z" fill="#FFB347"/></svg></div>
+      <div style="flex:1">
+        <div style="font-size:20px;font-weight:900;color:#FFF9ED">سایت شمارهٔ ۳ · بلوک B</div>
+        <div style="font-size:11.5px;color:#FFF9ED;opacity:.6;margin-top:5px">تأمین قالب و پایه · بارگیری ساعت ۶ صبح · مسئول ایمنی: م. رضایی</div>
+      </div>
+      <div style="text-align:left">
+        <div style="font-family:Archivo;font-size:11px;letter-spacing:.2em;color:#FFB347">MAHAR</div>
+        <div style="font-size:11.5px;color:#FFF9ED;opacity:.7;margin-top:5px">۰۲۱ · ۸۸ ۰۰ ۰۱۱۱</div>
+      </div>
+    </div>
+    <div style="background:var(--amber);padding:18px;border-radius:3px;display:flex;align-items:center">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div style="width:54px"><svg style="width:100%;height:auto;max-height:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<path d="M2 4h44v40H2zM9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z" fill="currentColor" fill-rule="evenodd"/>
+<path d="M18.6 17h10.8L24 25.6z" fill="currentColor"/>
+</svg></div>
+    <div><div style="font-size:19px;font-weight:900;color:#1A1610">مهار را جابه‌جا می‌کنیم</div>
+    <div style="font-family:Archivo;font-size:10px;letter-spacing:.3em;color:#1A1610;opacity:.65;font-variation-settings:'wdth' 125,'wght' 800">MAHAR LOGISTICS</div></div>
+  </div></div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 09 / ۱۰</div>
+</div></div></section>
+
+<!-- ═══════════════ ۱۰ · بافت، تصویر، الگو ═══════════════ -->
+<section class="board cream" id="b10"><div class="p">
+  <div class="head"><div><div class="kick">09 — TEXTURE, PATTERN &amp; IMAGERY</div><div style="height:8px"></div><div class="h2">بافت، الگو و تصویر</div></div><div class="num">۱۰ / ۱۰</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card" style="padding:0;overflow:hidden"><div style="height:200px"><svg viewBox="0 0 300 180" preserveAspectRatio="none" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="180" fill="#FFF9ED"/><rect x="0" y="0" width="9" height="180" fill="#1A1610" opacity="0.06"/><rect x="26" y="12" width="9" height="180" fill="#1A1610" opacity="0.09"/><rect x="48" y="0" width="14" height="168" fill="#1A1610" opacity="0.12"/><rect x="78" y="0" width="9" height="180" fill="#1A1610" opacity="0.15"/><rect x="104" y="12" width="9" height="180" fill="#1A1610" opacity="0.06"/><rect x="132" y="0" width="9" height="168" fill="#1A1610" opacity="0.09"/><rect x="158" y="0" width="14" height="180" fill="#1A1610" opacity="0.12"/><rect x="186" y="12" width="9" height="180" fill="#1A1610" opacity="0.15"/><rect x="210" y="0" width="9" height="168" fill="#1A1610" opacity="0.06"/><rect x="238" y="0" width="9" height="180" fill="#1A1610" opacity="0.09"/><rect x="262" y="12" width="14" height="180" fill="#1A1610" opacity="0.12"/><rect x="288" y="0" width="9" height="168" fill="#1A1610" opacity="0.15"/><rect x="0" y="172" width="300" height="8" fill="#FFB347" opacity=".8"/></svg></div><div style="padding:16px 18px"><div class="h3">الگوی پایه‌ها</div><div class="sm">ریتمِ عمودیِ شکاف‌ها، با فاصله‌های نامتساوی؛ برای پس‌زمینهٔ هدر و بنر.</div></div></div>
+      <div class="card" style="padding:0;overflow:hidden"><div style="height:200px"><svg viewBox="0 0 300 180" preserveAspectRatio="none" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="180" fill="#1A1610"/><path d="M0 8h18L9 23z" fill="#1A1610" opacity="0.8"/><path d="M44 8h18L53 23z" fill="#FFB347" opacity="0.55"/><path d="M88 8h18L97 23z" fill="#FFB347" opacity="0.55"/><path d="M132 8h18L141 23z" fill="#FFB347" opacity="0.55"/><path d="M176 8h18L185 23z" fill="#FFB347" opacity="0.55"/><path d="M220 8h18L229 23z" fill="#1A1610" opacity="0.8"/><path d="M264 8h18L273 23z" fill="#FFB347" opacity="0.55"/><path d="M22 54h18L31 69z" fill="#FFB347" opacity="0.55"/><path d="M66 54h18L75 69z" fill="#FFB347" opacity="0.55"/><path d="M110 54h18L119 69z" fill="#FFB347" opacity="0.55"/><path d="M154 54h18L163 69z" fill="#FFB347" opacity="0.55"/><path d="M198 54h18L207 69z" fill="#1A1610" opacity="0.8"/><path d="M242 54h18L251 69z" fill="#FFB347" opacity="0.55"/><path d="M286 54h18L295 69z" fill="#FFB347" opacity="0.55"/><path d="M0 100h18L9 115z" fill="#FFB347" opacity="0.55"/><path d="M44 100h18L53 115z" fill="#FFB347" opacity="0.55"/><path d="M88 100h18L97 115z" fill="#FFB347" opacity="0.55"/><path d="M132 100h18L141 115z" fill="#1A1610" opacity="0.8"/><path d="M176 100h18L185 115z" fill="#FFB347" opacity="0.55"/><path d="M220 100h18L229 115z" fill="#FFB347" opacity="0.55"/><path d="M264 100h18L273 115z" fill="#FFB347" opacity="0.55"/><path d="M22 146h18L31 161z" fill="#FFB347" opacity="0.55"/><path d="M66 146h18L75 161z" fill="#FFB347" opacity="0.55"/><path d="M110 146h18L119 161z" fill="#1A1610" opacity="0.8"/><path d="M154 146h18L163 161z" fill="#FFB347" opacity="0.55"/><path d="M198 146h18L207 161z" fill="#FFB347" opacity="0.55"/><path d="M242 146h18L251 161z" fill="#FFB347" opacity="0.55"/><path d="M286 146h18L295 161z" fill="#FFB347" opacity="0.55"/></svg></div><div style="padding:16px 18px"><div class="h3">الگوی گوه</div><div class="sm">چیدمانِ مثلث‌های کهربایی روی کاغذ؛ فقط برای نقاط جشن و آمار.</div></div></div>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card" style="padding:0;overflow:hidden"><div style="height:258px"><img src="./img/texture.jpg" style="width:100%;height:100%;object-fit:cover;display:block" alt="بافت متریال" /></div><div style="padding:16px 18px"><div class="h3">متریال، نزدیک</div><div class="sm">بافت فولاد، بتن و چوب؛ بدون آدمک استوک و بدون آسمان.</div></div></div>
+      <div class="card" style="padding:0;overflow:hidden"><div style="height:258px"><img src="./img/site.jpg" style="width:100%;height:100%;object-fit:cover;display:block" alt="سایت در حال کار" /></div><div style="padding:16px 18px"><div class="h3">سایت، در حال کار</div><div class="sm">نورِ گرمِ غروب روی سازه؛ دست‌ها و ابزار، نه چهرهٔ بازیگر.</div></div></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card"><div class="h3">قوانین تصویر</div><div style="height:10px"></div>
+        <ol class="st" style="gap:11px">
+          <li><div class="sm">روشنِ طبیعی، کنتراست بالا، سایه‌های بلند.</div></li>
+          <li><div class="sm">پالت تصویر به سمت کهربایی و فولاد گرِج می‌رود؛ سبز و آبی اشباع ممنوع.</div></li>
+          <li><div class="sm">هیچ متنی روی تصویر نمی‌نشیند مگر در کادرِ جوهری.</div></li>
+          <li><div class="sm">در دوتون: جوهری ۷۰٪ + کهربایی ۳۰٪.</div></li>
+        </ol>
+      </div>
+      <div class="card" style="background:var(--ink);color:var(--paper);border-color:transparent"><div class="kick" style="opacity:.5">DUOTONE</div><div style="height:12px"></div><div style="height:120px;border-radius:3px"><svg viewBox="0 0 300 120" preserveAspectRatio="none" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="120" fill="#1A1610"/>
+  <g fill="#FFB347" opacity=".85"><rect x="10" y="70" width="12" height="50"/><rect x="34" y="52" width="12" height="68"/><rect x="58" y="78" width="12" height="42"/><rect x="82" y="40" width="12" height="80"/><rect x="106" y="64" width="12" height="56"/></g>
+  <g fill="#FFF9ED" opacity=".12"><rect x="140" y="0" width="160" height="120"/></g>
+  <g stroke="#FFB347" stroke-width="2" opacity=".6"><path d="M150 100h140M150 84h96M150 68h120"/></g>
+</svg></div></div>
+      <div class="card"><div class="h3">ممنوعه‌ها</div><div style="height:8px"></div><div class="sm">امیجِ ورزشی و باشگاهی، المانِ سه‌بعدیِ لوگو، سایه‌دروپ روی نشان، و هر نسخه‌ای که در آن گوه رنگ دیگری داشته باشد.</div></div>
+    </div>
+  </div>
+<div class="foot" style="position:absolute;left:64px;right:64px;bottom:38px;display:flex;align-items:center;gap:18px">
+  <div class="xs" style="opacity:.42">مهار — کیت هویت بصری · نسخهٔ ۱٫۰ · ۱۴۰۵</div>
+  <div style="flex:1;height:1px;background:currentColor;opacity:.16"></div>
+  <div class="xs" style="opacity:.42;letter-spacing:.2em">MAHAR BRAND KIT · 10 / ۱۰</div>
+</div></div></section>
+
+<script>
+const b = new URLSearchParams(location.search).get('b');
+if (b) {
+  document.body.className = '';
+  document.documentElement.style.cssText += ';background:#55524b';
+  for (const el of document.querySelectorAll('.board')) el.style.display = el.id === 'b' + b ? 'block' : 'none';
+}
+</script>
+</body>
+</html>

@@ -6,10 +6,18 @@ export const BRAND_NAME_FA = 'مهار';
 export const BRAND_TAGLINE_FA = 'تجهیزات قالب‌بندی ساختمان';
 export const MARK_RATIO = 1;
 
+/* Locked mark geometry — identical to brand/logo/mahar-mark.svg.
+   A formwork panel; the M is the row of props standing on the ground line, and
+   the amber wedge is the pin that carries the vertical load. */
+const MARK_PANEL = 'M2 4h44v40H2z';
+const MARK_M = 'M9.5 44V17h7l7.5 9.5L31.5 17h7v27h-7V26L24 34.5 16.5 26v18z';
+const MARK_WEDGE = 'M18.6 17h10.8L24 25.6z';
+
 /**
- * The MAHAR mark — the official M glyph of the brand kit, drawn inline so it
- * stays crisp at any size and needs no network fetch. Raster copies of the same
- * artwork live in public/brand for canvas, favicon and social previews.
+ * The MAHAR mark, drawn inline so it stays crisp at any size and needs no network
+ * fetch. On a tile it follows the surface tokens (kit rule: the M is knocked out of
+ * the surface it sits on); without a tile it renders as a single-colour stencil.
+ * Raster copies of the same artwork live in public/brand for canvas and previews.
  */
 export function BrandMark({
   height = 40,
@@ -24,7 +32,6 @@ export function BrandMark({
   glow?: boolean;
   tile?: boolean;
 }) {
-  const id = useId().replace(/:/g, '');
   const size = Math.round(height * MARK_RATIO);
   return (
     <svg
@@ -36,19 +43,18 @@ export function BrandMark({
       className={cn('shrink-0 select-none', glow && 'drop-shadow-[0_0_14px_rgba(255,216,149,0.35)]', className)}
       style={{ width: size, height: size }}
     >
-      <defs>
-        <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFD895" />
-          <stop offset="0.55" stopColor="#FFB347" />
-          <stop offset="1" stopColor="#C2760A" />
-        </linearGradient>
-      </defs>
-      {tile ? <rect width="48" height="48" rx="12" fill="rgb(var(--mahar-charcoal))" /> : null}
-      <path
-        d="M11 38V11h4.2l8.8 11.2L32.8 11H37v27h-4.8V19.8L24 30.4 15.8 19.8V38Z"
-        fill={tile ? 'rgb(var(--mahar-offwhite))' : 'currentColor'}
-      />
-      <path d="M24 23.4 32.8 11H37L24 30Z" fill={`url(#${id}-accent)`} />
+      {tile ? (
+        <>
+          <path d={MARK_PANEL} fill="rgb(var(--text-primary))" />
+          <path d={MARK_M} fill="rgb(var(--background))" />
+          <path d={MARK_WEDGE} fill="rgb(var(--brand))" />
+        </>
+      ) : (
+        <>
+          <path d={MARK_PANEL + MARK_M} fill="currentColor" fillRule="evenodd" />
+          <path d={MARK_WEDGE} fill="currentColor" />
+        </>
+      )}
     </svg>
   );
 }

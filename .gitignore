@@ -9,3 +9,6 @@ qa-output/
 vite.config.js
 vite.config.d.ts
 .DS_Store
+
+# brand build scratch (renders + node tooling); published assets live in public/brand
+/brand/
